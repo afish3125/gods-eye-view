@@ -312,7 +312,6 @@ test('Cockpit hides the whole bottom-right corner row and the Stories entry', ()
     css,
     /body\.cockpit-mode #gev-stories \.gs-entry,\s*body\.cockpit-mode #gev-stories \.gs-pop\s*\{\s*display: none;\s*\}/,
   );
-  assert.match(css, /body\.cockpit-mode #key-setup-chip,/);
   assert.doesNotMatch(
     css,
     /body\.cockpit-mode[^{,]*(?:#corner-actions|\.locale-picker|\.gs-entry)[^{,]*\{[^}]*display:\s*(?:flex|block|inline)/,

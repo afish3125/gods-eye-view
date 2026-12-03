@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -88,7 +95,10 @@ test('requests under the base reach the root /api and /mcp middleware', () => {
   assert.equal(stripBase('/apps/globe/api/news?a=1', BASE), '/api/news?a=1');
   assert.equal(stripBase('/apps/globe/mcp', BASE), '/mcp');
   assert.equal(stripBase('/apps/globe/mcp.json', BASE), '/mcp.json');
-  assert.equal(stripBase('/apps/globe/assets/a.js', BASE), '/apps/globe/assets/a.js');
+  assert.equal(
+    stripBase('/apps/globe/assets/a.js', BASE),
+    '/apps/globe/assets/a.js',
+  );
   assert.equal(stripBase('/apps/globe/', BASE), '/apps/globe/');
   assert.equal(stripBase('/api/news', BASE), '/api/news');
   assert.equal(stripBase('/apps/globe/mcpx', BASE), '/apps/globe/mcpx');

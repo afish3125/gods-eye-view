@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { APPLICATION_LAYER_METADATA } from '../app/constructCatalog.js';
-import { GEV_REALTIME_TOOLS } from '../../server/providers/openai/tools.js';
+import { GEV_ACTION_SCHEMAS as GEV_REALTIME_TOOLS } from './actionSchemas.js';
 import { ANALYST_LAYERS } from '../data/analystEngine.js';
 import {
   VOICE_LAYER_MANIFEST,

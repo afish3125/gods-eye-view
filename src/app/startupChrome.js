@@ -1,5 +1,3 @@
-import { initFirstRunExperience } from '../firstRunExperience.js';
-
 /**
  * Reveal welcome controls only after restoration and the loading transition.
  * `playOpening` plays the opening (src/app/openingIntro.js) on a bare address
@@ -10,7 +8,7 @@ export function startApplicationChrome({
   styleManager,
   dataManager,
   signal,
-  initializeWelcome = initFirstRunExperience,
+  initializeWelcome,
   initializeSettings,
   playOpening = null,
 }) {

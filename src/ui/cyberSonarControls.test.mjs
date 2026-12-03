@@ -5,7 +5,6 @@ import {
   setCyberSonarControls,
 } from './cyberSonarControls.js';
 import { GEV_ACTION_SCHEMAS } from '../voice/actionSchemas.js';
-import { GEV_REALTIME_TOOLS } from '../../server/providers/openai/tools.js';
 import { createGevActionRunner } from '../voice/gevActions.js';
 import { StyleManager } from './applicationShell.js';
 import { VisualSettings } from './visualSettings.js';
@@ -97,7 +96,7 @@ test('real runner and facade use visual settings, preserve visibility and return
 });
 
 test('sonar action is available to both shared and server voice schemas', () => {
-  for (const tools of [GEV_ACTION_SCHEMAS, GEV_REALTIME_TOOLS]) {
+  for (const tools of [GEV_ACTION_SCHEMAS]) {
     const action = tools.find((tool) => tool.name === 'set_cyber_sonar');
     assert.ok(action);
     assert.equal(action.parameters.additionalProperties, false);

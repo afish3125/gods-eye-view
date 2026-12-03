@@ -134,12 +134,6 @@ test('applyDocumentLanguage sets lang and dir', () => {
   assert.deepEqual(doc.documentElement, { lang: 'en', dir: 'ltr' });
 });
 
-test('t() returns English text in English and translates in Russian', () => {
-  assert.equal(t('POWERED UP'), 'POWERED UP');
-  setLocale('ru');
-  assert.notEqual(t('POWERED UP'), 'POWERED UP');
-});
-
 test('t() interpolates named values and keeps unknown names literal', () => {
   assert.equal(
     t('Save failed: {detail}', { detail: 'disk full' }),
@@ -154,52 +148,6 @@ test('t() interpolates named values and keeps unknown names literal', () => {
 test('t() falls back to English for text without a translation', () => {
   setLocale('ru');
   assert.equal(t('No such message {n}', { n: 1 }), 'No such message 1');
-});
-
-test('tn() picks English and Russian plural forms', () => {
-  const label = (count) =>
-    tn(
-      count,
-      'POWER UP · {count} KEY WAITING',
-      'POWER UP · {count} KEYS WAITING',
-    );
-  assert.equal(label(1), 'POWER UP · 1 KEY WAITING');
-  assert.equal(label(3), 'POWER UP · 3 KEYS WAITING');
-  setLocale('ru');
-  assert.match(label(1), / 1 КЛЮЧ(?![А-ЯЁ])/);
-  assert.match(label(3), / 3 КЛЮЧА(?![А-ЯЁ])/);
-  assert.match(label(5), / 5 КЛЮЧЕЙ(?![А-ЯЁ])/);
-  assert.match(label(21), / 21 КЛЮЧ(?![А-ЯЁ])/);
-});
-
-test('tn() picks the Portuguese one, many and other forms', () => {
-  const label = (count) =>
-    tn(
-      count,
-      'POWER UP · {count} KEY WAITING',
-      'POWER UP · {count} KEYS WAITING',
-    );
-  setLocale('pt');
-  assert.equal(label(0), 'ATIVAR · 0 CHAVE PENDENTE');
-  assert.equal(label(1), 'ATIVAR · 1 CHAVE PENDENTE');
-  assert.equal(label(3), 'ATIVAR · 3 CHAVES PENDENTES');
-  assert.equal(label(1_000_000), 'ATIVAR · 1000000 DE CHAVES PENDENTES');
-});
-
-test('tn() picks the four Ukrainian plural forms', () => {
-  const label = (count) =>
-    tn(
-      count,
-      'POWER UP · {count} KEY WAITING',
-      'POWER UP · {count} KEYS WAITING',
-    );
-  setLocale('uk');
-  assert.match(label(1), / 1 КЛЮЧ(?![А-ЯҐЄІЇ])/);
-  assert.match(label(3), / 3 КЛЮЧІ(?![А-ЯҐЄІЇ])/);
-  assert.match(label(5), / 5 КЛЮЧІВ(?![А-ЯҐЄІЇ])/);
-  assert.match(label(11), / 11 КЛЮЧІВ(?![А-ЯҐЄІЇ])/);
-  assert.match(label(21), / 21 КЛЮЧ(?![А-ЯҐЄІЇ])/);
-  assert.match(label(1.5), / 1\.5 КЛЮЧА(?![А-ЯҐЄІЇ])/);
 });
 
 test('t() context separates identical English with different meanings', () => {
@@ -242,63 +190,6 @@ function fakeElement({ text = '', attributes = {} } = {}) {
     attrs,
   };
 }
-
-test('applyDocumentTranslations translates opted-in text and attributes in place', () => {
-  const label = fakeElement({ text: '\n  POWERED\n  UP  ' });
-  const pin = fakeElement({ attributes: { title: 'POWERED UP' } });
-  const unknown = fakeElement({ text: 'No such message' });
-  const doc = {
-    querySelectorAll(selector) {
-      if (selector === '[data-i18n]') return [label, unknown];
-      if (selector === '[data-i18n-title]') return [pin];
-      return [];
-    },
-  };
-  assert.equal(
-    applyDocumentTranslations(doc),
-    0,
-    'English leaves markup alone',
-  );
-  setLocale('ru');
-  assert.equal(applyDocumentTranslations(doc), 2);
-  assert.equal(label.textContent, t('POWERED UP'));
-  assert.equal(pin.attrs.get('title'), t('POWERED UP'));
-  assert.equal(unknown.textContent, 'No such message');
-  // A later pass starts from the English source, so every switch applies.
-  setLocale('de');
-  applyDocumentTranslations(doc);
-  assert.equal(label.textContent, t('POWERED UP'));
-  setLocale('en');
-  assert.equal(applyDocumentTranslations(doc), 2, 'English restores');
-  assert.equal(label.textContent, 'POWERED UP');
-  assert.equal(pin.attrs.get('title'), 'POWERED UP');
-  // Text that code wrote since is the new source; a pass leaves it alone.
-  label.textContent = 'Error: offline';
-  setLocale('ru');
-  applyDocumentTranslations(doc);
-  assert.equal(label.textContent, 'Error: offline');
-});
-
-test('onLocaleChange listeners hear each change until removed', () => {
-  const heard = [];
-  const off = onLocaleChange(() => heard.push(t('POWERED UP')));
-  const broken = onLocaleChange(() => {
-    throw new Error('broken listener');
-  });
-  const error = console.error;
-  console.error = () => {};
-  try {
-    setLocale('ru');
-    setLocale('ru');
-    assert.deepEqual(heard, [t('POWERED UP')], 'once, in the new locale');
-    off();
-    setLocale('en');
-    assert.equal(heard.length, 1);
-  } finally {
-    console.error = error;
-    broken();
-  }
-});
 
 test('applyDocumentTranslations reads data-i18n-context for element text', () => {
   const option = fakeElement({

@@ -1,9 +1,7 @@
-import { realtimeInstructions } from '../../server/providers/openai/instructions.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { GEV_ACTION_SCHEMAS, createActionTools } from './actionSchemas.js';
-import { GEV_REALTIME_TOOLS } from '../../server/providers/openai/tools.js';
 import { createAreaStore } from '../data/areaStore.js';
 import { createAreaResolver } from '../data/areaResolver.js';
 import { findAdminCandidates } from '../data/adminBoundaries.js';
@@ -22,81 +20,6 @@ const stable = (value) =>
             .map(([key, child]) => [key, stable(child)]),
         )
       : value;
-
-test('the complete Realtime tool payload pins the manifest-generated layer release', () => {
-  const digest = createHash('sha256')
-    .update(
-      JSON.stringify(
-        stable(
-          GEV_REALTIME_TOOLS.filter((tool) => tool.name !== 'set_cyber_sonar'),
-        ),
-      ),
-    )
-    .digest('hex');
-  assert.equal(
-    digest,
-    // Re-derived for Provider Settings and explicit Visual Presets/Scenes routing,
-    // plus the deliberate direct Panel tool/target additions and voice layer manifest (generated layer enums and
-    // aliases), point-and-ask (pointer sentinels, referent args) and the
-    // consolidated tool wording (each policy stated once); model-facing tools
-    // omit top-level anyOf (OpenAI rejects it). Contacts list routing preserves
-    // requested radius and center authority in descriptions only.
-    // Street Level and GNSS extend the manifest; tracked and analyst aircraft describe broadcasts.
-    // Air quality includes each station's value, pollutant, averaging period, kind and method note.
-    // Globe rotation adds one motion; visual keyhole fit and explicit
-    // reset guidance/defaults update only move_camera and mode descriptions.
-    // S2 GhostMaps extends the generated layer enums.
-    // The Utilities panel (Directions, Draw, Import) adds one panel target.
-    // Panel adds named voice targets and timeout; shared Panel/Cockpit guidance
-    // is consolidated without changing either feature's arguments.
-    // Snow leaves the set_visual_style enum.
-    // The Operator HUD layout leaves set_hud's layout enum.
-    // The layer alias hint leaves out aliases the layer id already spells.
-    // Voice geometry adds resolve_area, find_imagery, osm_query, the analyst
-    // area scopes and the osm-places layer; natural-region candidates and the
-    // tightened area tool wording follow review.
-    // control_cockpit states the own-layer entry rule (Contacts not required).
-    // Contacts leaves the set_context_mode enum and description: Context's
-    // Nearby view replaced it.
-    // Retired Radio/CCTV panel ids say they open Context; control_cctv's
-    // next/prev walk Context's Cameras list by view centre, and focus is
-    // the card's Fly to.
-    // move_camera tilt takes an optional pitchDeg angle, described as
-    // absolute with its -45 default, with steps sent as a direction.
-    // show_street_level (map, source, photo) adds one tool.
-    // open_stories adds the Stories Explore entry action.
-    // The Cyber HUD layout leaves set_hud's layout enum (its sonar is a
-    // visual style; set_cyber_sonar is excluded above).
-    // The Space Missions panel adds one panel target.
-    // Fire Perimeters queries add lastGrowthTime.
-    // Re-derived: the retired Weather, Recent Imagery and Space Missions
-    // panel ids stay in set_panel_open's enum as aliases, described as
-    // opening Context on their list.
-    // set_panel_open says space-missions turns the layer on.
-    // Street Level keeps its voice target for the photo card and layer row.
-    // Nearby clears the selected card; ordinary Open Context preserves it.
-    // set_context_mode says Space Missions turns its layer on and shows its
-    // list, and off turns it off.
-    // Camera settings has its own panel target for the selected camera.
-    // Name the Space Missions layer and its list in the panel instructions.
-    // control_time (the world timeline) and filter_flights (the Flights
-    // layer's categories, airlines and types) add two tools.
-    // move_camera says a globe rotation from close in zooms out first.
-    // control_cockpit can name the aircraft to ride; annotate_map flyTo and
-    // resolve_area radiusM describe what they do.
-    // analyst_query and control_cockpit add enableLayers (turn the layers
-    // that are off on, in the same call); analyst_query reports layersOff,
-    // and control_time and filter_flights describe their results.
-    // control_cctv, track_entity (fires), frame_overhead and set_panel_open
-    // (radio/cctv) say they turn their layer on; control_cockpit and
-    // resolve_area's AREA_TIMEOUT describe what they do.
-    // control_cockpit's aircraft says analyst_query can find one to name,
-    // and that in Cockpit it switches the ride.
-    // Semantic spotlight adds spotlight_entities, clear_spotlight and
-    // analyst_query.spotlight.
-    'bf97ee9a263e5de411bb4989551a2fa76def50024fe8450e04ed3ae3cfe576f1',
-  );
-});
 
 test('descriptions customize wording without changing immutable shared arguments', () => {
   const descriptions = {
@@ -363,45 +286,6 @@ test('tools sent to the model never carry a top-level schema combinator', () => 
   // The runner still knows track_entity needs a query or a referent.
   const track = GEV_ACTION_SCHEMAS.find((s) => s.name === 'track_entity');
   assert.ok(track.parameters.anyOf);
-});
-
-test('the benchmark still rejects an empty track_entity although the model-facing tool omits anyOf', () => {
-  assert.ok(
-    validateCall(GEV_REALTIME_TOOLS, { name: 'track_entity', args: {} })
-      .length > 0,
-  );
-  assert.deepEqual(
-    validateCall(GEV_REALTIME_TOOLS, {
-      name: 'track_entity',
-      args: { referent: 2 },
-    }),
-    [],
-  );
-});
-
-test('globe rotation guidance describes rotate_globe, the reset and the refusal', () => {
-  const paragraph = realtimeInstructions()
-    .split('\n')
-    .find((line) => line.includes('globe-view-required'));
-  assert.ok(paragraph);
-  assert.match(paragraph, /move_camera motion rotate_globe spins Earth/);
-  assert.match(paragraph, /zooms out to the whole globe itself, then rotates/);
-  assert.match(
-    paragraph,
-    /waits for the reset and is not run if the reset fails/,
-  );
-  assert.match(paragraph, /globe-view-required: rotation is not available/);
-  assert.doesNotMatch(paragraph, /\b(never|always|only|must|do not)\b/i);
-});
-
-test('direct voice timeout schema accepts None and exact integers, rejects malformed duration', () => {
-  const tool = GEV_REALTIME_TOOLS.find(
-    (tool) => tool.name === 'set_voice_inactivity_timeout',
-  );
-  for (const minutes of [0, 1, 5, 60])
-    assert.equal(validateArgs(tool.parameters, { minutes }).length, 0);
-  for (const minutes of [-1, 61, 1.5, '5'])
-    assert.ok(validateArgs(tool.parameters, { minutes }).length > 0);
 });
 
 test('tilt accepts an angle with no direction', () => {

@@ -281,7 +281,7 @@ test('the scans find each hand-written button, glyph, checkbox and range', () =>
 
 test('the views are read: the scan reaches the views and skips the kit', () => {
   const files = views.map((view) => view.file);
-  assert.ok(files.includes('src/ui/views/panels/ChatPanel.vue'));
+  assert.ok(files.includes('src/ui/views/panels/Omnibar.vue'));
   assert.ok(files.includes('src/ui/layerPanel/RowRange.vue'));
   assert.ok(!files.some((file) => file.startsWith('src/ui/kit/')));
 });
@@ -452,7 +452,7 @@ test('no module outside the kit builds a control or Material glyph in script', (
 
   const sources = scriptSources();
   assert.ok(
-    sources.some(({ file }) => file === 'src/ui/views/panels/ChatPanel.vue'),
+    sources.some(({ file }) => file === 'src/ui/views/panels/Omnibar.vue'),
   );
   const found = [];
   for (const { file, source } of sources) {

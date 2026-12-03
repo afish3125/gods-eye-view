@@ -656,9 +656,6 @@ const COMMANDS = Object.freeze([
   cmd('radio', msg('Enable Radio'), 'radio music news listen', 'radio', {
     kind: 'radio',
   }),
-  cmd('voice', msg('Talk to GEV'), 'voice mic microphone talk speak', 'radar', {
-    kind: 'mic',
-  }),
 ]);
 
 const withoutPrefix = (label) => label.replace(/^[^:]+:\s*/, '');
@@ -1497,13 +1494,6 @@ export function createOmnibar({
           ]
         : []),
       {
-        key: 'sel:ask',
-        kind: 'sel-ask',
-        icon: null,
-        label: t('Ask GEV about {name}', { name }),
-        hint: t('Opens chat'),
-      },
-      {
         key: 'sel:close',
         kind: 'sel-close',
         icon: 'close',
@@ -1577,7 +1567,9 @@ export function createOmnibar({
     const line = readLine(text);
     const { parsed } = read(line);
     const enterContext = { named: Boolean(exactCommand(line)) };
-    const finish = (list) => {
+    const finish = (rows) => {
+      // The fork has no assistant: the "Ask GEV" rows are never offered.
+      const list = rows.filter((row) => row.kind !== 'ask');
       const ordered = orderForEnter(
         withLookup(withPlaceWord(list, line), line, context.found),
         line,

@@ -202,7 +202,7 @@ test('UiCheckbox owns the centred row the checkbox-only labels drew', () => {
   // Labels that hold only a checkbox leave the row to the kit; the Visual
   // and voice rows share their classes with buttons and other labels, so
   // theirs stay.
-  for (const selector of ['.first-run-suppress', '.data-library-check']) {
+  for (const selector of ['.data-library-check']) {
     const feature = ruleWith(selector);
     for (const property of ['display', 'align-items'])
       assert.doesNotMatch(
@@ -245,16 +245,13 @@ test('UiSwitch owns the switch look: its track and knob, on and off', () => {
 test('the kit’s skins load before the feature stylesheets that restyle them', () => {
   const at = (selector) => css.indexOf(selector);
   for (const [kit, feature] of [
-    ['.ui-chip,', '.gev-voice-card-chip {'],
     ['.ui-empty,', '.scene-shot-empty {'],
     ['.ui-close-button,', '.data-toggle-chip {'],
     ['.ui-close-button,', '.geo-import-action {'],
     ['.ui-close-button,', '.panel-surface-control {'],
-    ['.ui-close-button,', '.gev-voice-card-dismiss {'],
     ['.ui-close-button,', '.bhote-event-icon-btn {'],
     ['.ui-close-button,', '.entity-card__close {'],
     ['.ui-close-button,', '.context-search__clear {'],
-    ['.ui-close-button,', '.key-setup-close {'],
     ['.ui-close-button,', '.cctv-popup__close {'],
     ['.ui-close-button,', '.gev-guide-close {'],
     ['.ui-search-field {', '.context-search {'],
@@ -262,9 +259,7 @@ test('the kit’s skins load before the feature stylesheets that restyle them', 
     ['.ui-search-field__input {', '.context-search__input {'],
     ['.ui-search-field__input {', '.layer-finder__field input {'],
     ['.ui-checkbox {', '.pp-toggle-btn {'],
-    ['.ui-checkbox {', '.gev-voice-preference {'],
     ['.ui-checkbox {', '.data-library-check {'],
-    ['.ui-checkbox {', '.first-run-suppress {'],
     ['.ui-switch {', '.rail-card-toggle {'],
   ]) {
     assert.ok(
@@ -277,10 +272,7 @@ test('the kit’s skins load before the feature stylesheets that restyle them', 
 test('feature rules over a kit skin keep the type they inherit', () => {
   // The chip and empty skins set a font and colour; these feature surfaces
   // inherit theirs from the card around them.
-  for (const [selector, property] of [
-    ['.gev-voice-card-chip', /font:\s*inherit/],
-    ['.scene-shot-empty', /font:\s*inherit/],
-  ])
+  for (const [selector, property] of [['.scene-shot-empty', /font:\s*inherit/]])
     assert.ok(
       all.some(
         (rule) => rule.selectors.includes(selector) && property.test(rule.body),

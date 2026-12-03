@@ -28,7 +28,6 @@ export function createApplicationRequestServices({
     regional: '/api/regional-brief',
     weather: '/api/weather-effects',
     layerCounts: '/api/layer-counts',
-    summary: '/api/openai/hud-summary',
     ...endpoints,
   };
   async function request(endpoint, { signal, maxJsonBytes, ...init } = {}) {
@@ -81,7 +80,6 @@ export function createApplicationRequestServices({
   // Discovery is bounded; failed, malformed or timed-out probes are forgotten and not
   // retried for a short backoff, during which queries go to the server as
   // they would against an older server without the probe.
-  let summaryCapability = null;
   let boundaryCapability = null;
   let boundaryProbeRetryAt = 0;
   function boundariesConfigured() {
@@ -214,31 +212,11 @@ export function createApplicationRequestServices({
       },
     },
     summary: {
-      // The capability probe, asked once per page: true or false from a
-      // server that answers it, null (unknown) from one that does not.
-      configured() {
-        summaryCapability ??= request(`${urls.summary}/status`, {
-          signal: AbortSignal.timeout(3000),
-        }).then(
-          (response) =>
-            response.ok && typeof response.data?.configured === 'boolean'
-              ? response.data.configured
-              : null,
-          (error) => {
-            if (lifetime?.aborted) throw error;
-            return null;
-          },
-        );
-        return summaryCapability;
-      },
-      async summarize(context, { signal } = {}) {
-        return request(urls.summary, {
-          method: 'POST',
-          signal,
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(context),
-        });
-      },
+      // Our fork has no AI summary backend (gev patch 3): the HUD reads
+      // "not configured" and shows its plain local line; nothing is requested.
+      configured: () => Promise.resolve(false),
+      summarize: () =>
+        Promise.reject(new Error('The HUD summary service is not available')),
     },
   };
   services.features =

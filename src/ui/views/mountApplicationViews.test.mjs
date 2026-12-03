@@ -37,22 +37,24 @@ const hostNames = () =>
   );
 
 test('omitted views lose their hosts and the rest render', () => {
-  page(['welcome', 'provider-settings']);
-  mountApplicationViews(document, { omit: ['provider-settings'] });
-  assert.deepEqual(hostNames(), ['welcome']);
-  assert.equal(document.getElementById('key-setup-chip') === null, true);
+  page(['stories', 'cockpit']);
+  mountApplicationViews(document, { omit: ['cockpit'] });
+  assert.deepEqual(hostNames(), ['stories']);
+  assert.equal(document.querySelector('[data-gev-view="cockpit"]') === null, true);
   assert.ok(
-    document.querySelector('[data-gev-view="welcome"]').children.length,
+    document.querySelector('[data-gev-view="stories"]').children.length,
   );
 });
 
 test('a view an earlier call rendered is unmounted when a later call omits it', () => {
-  page(['welcome', 'provider-settings']);
+  page(['stories', 'cockpit']);
   mountApplicationViews(document);
-  assert.ok(document.getElementById('key-setup-chip'));
-  mountApplicationViews(document, { omit: ['provider-settings'] });
-  assert.deepEqual(hostNames(), ['welcome']);
-  assert.equal(document.getElementById('key-setup-chip') === null, true);
+  assert.ok(
+    document.querySelector('[data-gev-view="cockpit"]').children.length,
+  );
+  mountApplicationViews(document, { omit: ['cockpit'] });
+  assert.deepEqual(hostNames(), ['stories']);
+  assert.equal(document.querySelector('[data-gev-view="cockpit"]') === null, true);
 });
 
 test('unknown view names are refused, in the page or in the omit list', () => {
@@ -79,16 +81,16 @@ test('unknown view names are refused, in the page or in the omit list', () => {
 });
 
 test('createApplication leaves out the views its omitViews names', () => {
-  page(['welcome', 'provider-settings']);
+  page(['stories', 'cockpit']);
   const noop = () => ({});
   createApplication({
     createScene: noop,
     createControls: noop,
     createData: noop,
     createTools: noop,
-    omitViews: ['provider-settings'],
+    omitViews: ['cockpit'],
   });
-  assert.deepEqual(hostNames(), ['welcome']);
+  assert.deepEqual(hostNames(), ['stories']);
 });
 
 // Boot the stock Context host without WebGL or live layers. The custom

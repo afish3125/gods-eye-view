@@ -257,6 +257,7 @@ test('private Cesium fields are reached only through internals.js', () => {
     /\b(?:this|\w*[sS]tate|owner|self|parts|anno|entry|record|rec|cal|label|controller)\._([A-Za-z]\w*)\s*=(?!=)/g,
     /^\s*(?:static\s+)?(?:async\s+)?_([A-Za-z]\w*)\s*[(=:;]/gm,
     /[{,]\s*_([A-Za-z]\w*)\s*:/g,
+    /\bfunction\s+_([A-Za-z]\w*)\s*\(/g,
   ];
   for (const [, code] of sources)
     for (const pattern of definitions)

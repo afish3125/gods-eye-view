@@ -8,11 +8,7 @@ import {
   isCoreSmartLayersPaused,
   observeCoreSmartLayersPause,
 } from './smartLayersPause.js';
-import {
-  bootStories,
-  stopVoiceForStories,
-  storiesOpener,
-} from '../stories/boot.js';
+import { bootStories, storiesOpener } from '../stories/boot.js';
 import { t } from '../i18n/index.js';
 import { useStoriesStore } from '../ui/stores/stories.js';
 import { SceneDirector } from '../scenes/director.js';
@@ -36,8 +32,7 @@ import { stopGlobeJump } from '../globeJump.js';
 import { createLibraryBrowser } from '../ui/libraryBrowser.js';
 import { useDataLibraryStore } from '../ui/stores/dataLibrary.js';
 import { localGeoJsonServices } from './localGeojsonServices.js';
-import { initGevVoiceCommands } from '../voice/gevRealtime.js';
-import { isStoriesOpen } from '../voice/realtimeInputPolicy.js';
+import { initGevActions } from '../voice/gevRunner.js';
 import { installViews, isEmbeddedInline } from './embed.js';
 import {
   installScopeMask,
@@ -213,17 +208,12 @@ export function createApplicationTools({
   // Stories: GEV scenes on this globe, from a Stories button. Its screens,
   // styles, story data and controller load on first use.
   const storiesStore = useStoriesStore(applicationPinia());
-  let voiceCommands;
   const stories = bootStories({
     // Inline in a host page, the URL and history are the host's.
     available: !isEmbeddedInline(),
     viewer,
     director: sceneDirector,
     store: storiesStore,
-    onEnter: () => {
-      if (stopVoiceForStories(voiceCommands?.session))
-        storiesStore.flashToast(t('Voice is disabled in Stories.'), 4000);
-    },
     onLoadFailed: () =>
       styleManager._showToast?.(
         t('Stories could not load. Check the connection and try again.'),
@@ -451,9 +441,8 @@ export function createApplicationTools({
   defer(() => {
     if (window.__godsEyeView === debug) delete window.__godsEyeView;
   });
-  voiceCommands = initGevVoiceCommands({
+  const gevActions = initGevActions({
     ...voice,
-    canStartVoice: () => !isStoriesOpen(),
     // An app may supply what open_stories does; the Stories page by default.
     openStories: storiesOpener({
       openStories: voice?.openStories,
@@ -470,22 +459,17 @@ export function createApplicationTools({
     dataManager,
     sceneDirector,
     annotations,
-    // A voice or chat selection opens its card in Context, as a click does.
     contextCard: createContextCardOpener(applicationPinia()),
   });
-  defer(() => {
-    voiceCommands.stop({ removeUi: true });
-    if (window.__gevVoiceCommands === voiceCommands)
-      delete window.__gevVoiceCommands;
-  });
-  debug.voiceCommands = voiceCommands;
+  defer(() => gevActions.stop());
+  debug.gevActions = gevActions;
   defer(
     installViews({
       shell: styleManager,
       viewer,
       dataManager,
       run: (name, args, options = {}) =>
-        voiceCommands.runner(name, args, { ...options, signal }),
+        gevActions.runner(name, args, { ...options, signal }),
       signal,
       keepRendering: scene.keepPanelRendering,
       terrain: operations.requests.terrain,
@@ -498,7 +482,7 @@ export function createApplicationTools({
   return {
     sceneDirector,
     annotations,
-    voiceCommands,
+    gevActions,
     smartLayers: smartLayersController,
     pointer: {
       claim: claimPointer,

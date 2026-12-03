@@ -25,7 +25,6 @@ import {
   AIRCRAFT_CATEGORY_LABELS,
   AIRCRAFT_CLASS_LABELS,
 } from '../data/aircraftClass.js';
-import { useProviderSettingsStore } from '../ui/stores/providerSettings.js';
 import {
   findDataLayerRow,
   scrollDataLayerRow,
@@ -1689,59 +1688,6 @@ export function createGevActionRunner({
           open,
           runOptions,
         );
-      if (panelId === 'provider-settings') {
-        if (!current())
-          return {
-            ok: false,
-            action: name,
-            panelId,
-            applied: false,
-            cancelled: true,
-          };
-        const doc = globalThis.document;
-        // The setup owner (src/keySetup.js) publishes the dialog and takes
-        // its open and close requests.
-        const settings = useProviderSettingsStore(applicationPinia());
-        const concealed =
-          open &&
-          [
-            'ui-clean-view',
-            'recording-mode',
-            'cockpit-mode',
-            'scene-playback-mode',
-          ].some((mode) => doc?.body?.classList?.contains(mode));
-        if (concealed || settings.view?.ready !== true || !settings.controls) {
-          const error = concealed
-            ? 'Provider Settings is hidden in the current view. Leave that view before opening it.'
-            : 'Provider Settings is unavailable in this runtime.';
-          return {
-            ok: false,
-            action: name,
-            panelId,
-            applied: false,
-            unavailable: true,
-            error,
-            say: error,
-          };
-        }
-        if (open) settings.controls.open();
-        else settings.controls.close();
-        // Opening unhides at once; closing drops visible before its fade ends.
-        const dialog = settings.view.dialog;
-        const applied = open ? !dialog.hidden : !dialog.visible;
-        const say = applied
-          ? `Provider Settings is ${open ? 'open' : 'closed'}.`
-          : 'Provider Settings did not change.';
-        return {
-          ok: applied,
-          action: name,
-          panelId,
-          applied,
-          open: applied ? open : !dialog.hidden,
-          say,
-          ...(!applied ? { error: say } : {}),
-        };
-      }
       const contextList = CONTEXT_LIST_PANELS.get(panelId);
       if (contextList)
         return openContextList(contextList, { panelId, open, refusePanel });

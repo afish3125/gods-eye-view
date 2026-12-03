@@ -36,10 +36,6 @@
 @import './src/ui/styles/command-dock-compact.css';
 @import './src/ui/styles/command-dock-trays.css';
 @import './src/ui/styles/command-dock-sliding.css';
-@import './src/ui/styles/voice-cost.css';
-@import './src/ui/styles/voice-card.css';
-@import './src/ui/styles/first-run.css';
-@import './src/ui/styles/provider-settings.css';
 @import './src/ui/styles/locale-picker.css';
 @import './src/ui/styles/weather.css';
 @import './src/ui/styles/news.css';
@@ -63,7 +59,6 @@
 @import './src/ui/styles/layer-section-index.css';
 @import './src/ui/styles/layer-finder.css';
 @import './src/ui/styles/cockpit-panels.css';
-@import './src/ui/styles/ai-chat.css';
 @import './src/ui/styles/scope-off-shadows.css';
 @import './src/ui/styles/stories-entry.css';
 @import './src/ui/styles/omnibar-dock.css';

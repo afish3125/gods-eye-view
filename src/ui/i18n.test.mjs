@@ -22,13 +22,13 @@ test('vue-i18n takes the locale set before it and holds the catalogs', () => {
   const { global } = applicationI18n();
   assert.equal(applicationI18n(), applicationI18n());
   assert.equal(global.locale.value, 'ru');
-  assert.equal(global.te('Settings'), true);
-  assert.equal(global.tm('Settings'), 'Настройки');
+  assert.equal(global.te('Search'), true);
+  assert.equal(global.tm('Search'), 'Поиск');
   global.locale.value = 'de';
   assert.equal(i18n.getLocale(), 'de');
   global.locale.value = 'ru_RU';
   assert.equal(i18n.getLocale(), 'ru');
-  assert.equal(i18n.t('Settings'), 'Настройки');
+  assert.equal(i18n.t('Search'), 'Поиск');
   assert.equal(i18n.formatNumber(1234.5), '1\u00a0234,5');
   global.locale.value = 'xx';
   assert.equal(i18n.getLocale(), 'en');
@@ -42,24 +42,16 @@ test('a view that translates re-renders when the locale changes', async () => {
   document.body.append(host);
   const app = createApp({
     render: () =>
-      h('p', [
-        i18n.t('Settings'),
-        ' / ',
-        i18n.tn(
-          3,
-          'POWER UP · {count} KEY WAITING',
-          'POWER UP · {count} KEYS WAITING',
-        ),
-      ]),
+      h('p', [i18n.t('Search')]),
   }).use(applicationI18n());
   app.mount(host);
-  assert.equal(host.textContent, 'Settings / POWER UP · 3 KEYS WAITING');
+  assert.equal(host.textContent, 'Search');
   i18n.setLocale('ru');
   await nextTick();
-  assert.equal(host.textContent, 'Настройки / ЗАПУСК · 3 КЛЮЧА В ОЖИДАНИИ');
+  assert.equal(host.textContent, 'Поиск');
   i18n.setLocale('en');
   await nextTick();
-  assert.equal(host.textContent, 'Settings / POWER UP · 3 KEYS WAITING');
+  assert.equal(host.textContent, 'Search');
   app.unmount();
   host.remove();
 });
@@ -76,7 +68,7 @@ test('unmounting one view keeps the page instance for the others', async () => {
   const mountView = () => {
     const host = document.createElement('div');
     document.body.append(host);
-    const app = createApp({ render: () => h('p', i18n.t('Settings')) });
+    const app = createApp({ render: () => h('p', i18n.t('Search')) });
     app.use(page).mount(host);
     return { app, host };
   };
@@ -86,9 +78,9 @@ test('unmounting one view keeps the page instance for the others', async () => {
   assert.equal(disposed, 0);
   i18n.setLocale('ru');
   await nextTick();
-  assert.equal(second.host.textContent, 'Настройки');
+  assert.equal(second.host.textContent, 'Поиск');
   const third = mountView();
-  assert.equal(third.host.textContent, 'Настройки');
+  assert.equal(third.host.textContent, 'Поиск');
   i18n.setLocale('en');
   second.app.unmount();
   third.app.unmount();

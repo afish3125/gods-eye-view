@@ -116,7 +116,6 @@ test('Arabic uses all six plural forms and spaced HUD units', () => {
       'القطاع 21.33ش 77.50غ',
     );
     assert.equal(READOUT_WORDS.daysAgo(9), 'قبل 9 أيام');
-    assert.equal(t('SAVE KEYS'), 'حفظ المفاتيح');
     // Each value is isolated, so a time keeps its order inside Arabic text.
     assert.equal(
       t('Issued: {time}', { time: '10/28 00:00 UTC' }),

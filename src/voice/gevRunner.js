@@ -1,13 +1,11 @@
 import { toFunctionOutput } from '../tools/functions.js';
 import { GEV_ACTION_SCHEMAS } from './actionSchemas.js';
 import { createGevActionRunner } from './gevActions.js';
-import { createVoiceCommands } from './commands.js';
 import { cameraPoseKey, createPointerTracker } from './pointerContext.js';
 import { createPointerPicker } from './pointerPick.js';
 import { createReferentRegistry } from './referents.js';
 import { canvasOf } from '../render/rendererOf.js';
 import { viewBounds as viewBoundsOf } from './viewBounds.js';
-export * from './realtimeController.js';
 
 const ACTION_NAMES = new Set(GEV_ACTION_SCHEMAS.map((schema) => schema.name));
 
@@ -76,13 +74,15 @@ async function withLiveFeedCounts(result, loadCatalog, options) {
   };
 }
 
-/** Compose the standalone action runner with the voice controls. */
-export function initGevVoiceCommands(options) {
+/**
+ * The globe's action runner (our fork, gev patch 3): the app actions plus every
+ * catalog tool, for the views a framing page posts (src/app/embed.js) and the
+ * tools. Upstream composed this with a voice/chat session; the fork has no AI
+ * transport, so only the runner and the pointer tracker are left.
+ */
+export function initGevActions(options) {
   const canvas = canvasOf(options.viewer);
   const cameraKey = () => cameraPoseKey(options.viewer);
-  // Point-and-ask: the tracker and referents are shared by the runner (which
-  // resolves 'pointer' and referent:n) and the controls (which snapshot the
-  // pointer at turn start and clear both when the session ends).
   const pointer = canvas
     ? createPointerTracker({
         element: canvas,
@@ -94,29 +94,16 @@ export function initGevVoiceCommands(options) {
       })
     : null;
   const referents = createReferentRegistry();
-  // The controller exists only after the runner, so its hooks bind late.
   const deixis = { pointer, referents, cameraKey };
-  let commands;
-  commands = createVoiceCommands({
-    ...options,
-    pointer,
-    referents,
-    runner: withToolCatalog(
-      createGevActionRunner({
-        ...options,
-        deixis,
-        readVoicePanelOperation: () => commands?.captureVoicePanelOperation?.(),
-      }),
-      options.toolCatalog,
-      // Place names in query tools (plan_route, search areas) are looked up
-      // near the view at the moment of each lookup.
-      { viewBounds: () => viewBoundsOf(options.viewer) },
-    ),
-  });
-  deixis.imageFrame = () => commands.retainedImageFrame?.() || null;
-  deixis.onPointerUsed = () => commands.announcePointer?.();
-  const lifetime = commands.signal ?? commands.session?.signal;
-  lifetime?.addEventListener('abort', () => pointer?.destroy(), { once: true });
-  if (lifetime?.aborted) pointer?.destroy();
-  return commands;
+  const runner = withToolCatalog(
+    createGevActionRunner({ ...options, deixis }),
+    options.toolCatalog,
+    // Place names in query tools (plan_route, search areas) are looked up
+    // near the view at the moment of each lookup.
+    { viewBounds: () => viewBoundsOf(options.viewer) },
+  );
+  const stop = () => pointer?.destroy();
+  options.signal?.addEventListener('abort', stop, { once: true });
+  if (options.signal?.aborted) stop();
+  return { runner, stop };
 }

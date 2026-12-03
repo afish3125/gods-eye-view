@@ -145,21 +145,12 @@ test('root config keeps the standalone provider order', () => {
   const standaloneProviders = config.plugins
     .slice(4, -8)
     .map((plugin) => plugin.name);
-  assert.equal(
-    standaloneProviders.filter((name) => name === 'gemini-live-proxy').length,
-    1,
-  );
-  assert.equal(
-    standaloneProviders.indexOf('gemini-live-proxy'),
-    standaloneProviders.indexOf('openai-realtime-proxy') + 1,
-  );
   assert.deepEqual(
-    standaloneProviders.filter((name) => name !== 'gemini-live-proxy'),
+    standaloneProviders,
     providers
       .localProviderPlugins({ nominatimStorageDir })
       .map((plugin) => plugin.name),
   );
-  assert.equal(config.plugins.at(-9).name, 'gev-key-setup');
   // Token fallback follows real providers and local MCP before the API 404.
   assert.equal(config.plugins.at(-8).name, 'local-mcp');
   assert.equal(config.plugins.at(-7).name, 'google-token-unavailable');

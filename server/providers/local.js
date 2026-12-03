@@ -22,11 +22,8 @@ import { railProxy } from './rail.js';
 import { adsbLolProxy } from './aircraft/adsb-lol.js';
 import { aisLiveProxy } from './vessels/ais-live.js';
 import { trackBackfillProxies } from './aircraft/tracks.js';
-import { openAiRealtimeProxy } from './openai.js';
-import { geminiLiveProxy } from './gemini.js';
 import { googlePlacesContextProxy } from './places.js';
 import { mapillaryProxy } from './mapillary.js';
-import { keySetupEndpoint } from '../standalone/key-setup.js';
 import { weatherProxy } from './weather.js';
 import { firePerimetersProxy } from './firePerimeters.js';
 import { gnssIntegrityProxy } from './gnssIntegrity.js';
@@ -43,14 +40,11 @@ import { layerCountsEndpoint } from './common/layerCounts.js';
 
 /**
  * Construct the local provider plugins in their established order.
- * `realtime` configures OpenAI; `gemini` explicitly opts into Gemini Live.
  * `nominatimStorageDir` is the absolute geocode cache directory; it defaults
  * to NOMINATIM_CACHE_DIR. `layerCountWarmup: false` keeps `/api/layer-counts`
  * to cached data only.
  */
 function localProviderPlugins({
-  realtime,
-  gemini,
   nominatimStorageDir = NOMINATIM_CACHE_DIR,
   layerCountWarmup = true,
 } = {}) {
@@ -83,8 +77,6 @@ function localProviderPlugins({
     adsbLolProxy(),
     withCount('ais-live-vessels', aisLiveProxy()),
     trackBackfillProxies(),
-    openAiRealtimeProxy({ realtime }),
-    ...(gemini ? [geminiLiveProxy({ realtime: gemini })] : []),
     googlePlacesContextProxy(),
     windProxy(),
     weatherProxy(),
@@ -102,7 +94,6 @@ function localProviderPlugins({
     inaturalistProxy(),
     acartiaProxy(),
     layerCountsEndpoint(countReaders),
-    keySetupEndpoint(),
   ];
 }
 

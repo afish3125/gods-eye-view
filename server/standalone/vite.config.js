@@ -8,7 +8,6 @@ import { apiBasePlugin, normalizeBase } from './apiBase.js';
 import { apiNotFoundPlugin } from './api-not-found.js';
 import { conformanceReferencesPlugin } from './conformance-references.js';
 import { googleTokenUnavailablePlugin } from './google-token-unavailable.js';
-import { standaloneVoiceTools } from './voiceTools.js';
 import { unwatchedRuntimeDirsPlugin } from './unwatched-cache.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -39,14 +38,11 @@ export function standaloneConfig(
   { nominatimStorageDir } = {},
 ) {
   applyEnvFiles(() => loadEnv(mode, root, ''));
-  const tools = standaloneVoiceTools();
   // GEV_BASE_PATH=/apps/globe/ hosts the app under a sub-path (see apiBase.js).
   const base = normalizeBase(process.env.GEV_BASE_PATH);
   const config = createBrowserViteConfig({
     plugins: [
       ...localProviderPlugins({
-        realtime: { tools },
-        gemini: { tools },
         nominatimStorageDir,
       }),
       localMcpPlugin(),
@@ -66,7 +62,11 @@ export function standaloneConfig(
   });
   // Only with a sub-path: the default config (and the tests that pin its plugin order) stay as upstream has it.
   if (base === '/') return config;
-  return { ...config, base, plugins: [apiBasePlugin(base, root), ...config.plugins] };
+  return {
+    ...config,
+    base,
+    plugins: [apiBasePlugin(base, root), ...config.plugins],
+  };
 }
 
 export default defineConfig(standaloneConfig);

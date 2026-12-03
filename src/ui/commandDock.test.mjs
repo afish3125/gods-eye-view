@@ -72,15 +72,6 @@ test('the corner labels the style in the UI language', async (t) => {
   assert.equal($('#active-style-name').textContent, 'НУАР');
 });
 
-test('the dock holds the voice control only', (t) => {
-  const { $ } = fixture(t);
-  const dock = $('#command-dock');
-  assert.ok(dock);
-  assert.equal(dock.getAttribute('aria-label'), 'Voice and search controls');
-  assert.equal($('#location-bar'), null);
-  assert.equal($('#control-panel'), null);
-});
-
 test('the ORBIT indicator sits on the body while offered and lights while orbiting', async (t) => {
   const { $, pinia } = fixture(t);
   assert.equal($('#orbit-indicator'), null);
@@ -595,20 +586,6 @@ test('omnibar executes explicit commands and click selections, while guides and 
   assert.equal(input.getAttribute('aria-expanded'), 'false');
 });
 
-test('omnibar uses the existing microphone and typed chat controls', async (t) => {
-  const { $, type, option, voiceEvents } = omnibarFixture(t);
-  await nextTick();
-  $('#gev-omnibar button').click();
-  await type('What is here?');
-  option('Ask').click();
-  await nextTick();
-  assert.deepEqual(voiceEvents, [
-    ['button'],
-    ['chat-restore'],
-    ['chat-ask', 'What is here?'],
-  ]);
-});
-
 test('a replacement omnibar search keeps newer input', async (t) => {
   const pending = [];
   const { type, key, input, option, mutations } = omnibarFixture(
@@ -777,38 +754,6 @@ function omnibarRows() {
   );
 }
 
-test('a command leads only on its exact name, and never the mic or cockpit', async (t) => {
-  const { type, input } = omnibarFixture(t);
-  const first = () => omnibarRows()[0];
-  const activeRow = () =>
-    document.getElementById(input.getAttribute('aria-activedescendant'));
-  for (const text of ['Voi', 'mic', 'Fly', 'Pilot']) {
-    await type(text);
-    assert.match(first(), /^place: /, `${text}: ${omnibarRows().join(' | ')}`);
-    assert.ok(
-      !activeRow().classList.contains('omnibar-item--mic'),
-      `${text} must not default to the microphone`,
-    );
-    assert.doesNotMatch(activeRow().textContent, /cockpit/i, text);
-  }
-  // Still offered, after the first row.
-  await type('mic');
-  assert.ok(omnibarRows().includes('mic: Talk to GEV'));
-  await type('Fly');
-  assert.ok(omnibarRows().includes('plan: Enter cockpit'));
-  // A search word alone only finds its command, after the first row.
-  await type('Globe');
-  assert.equal(first(), 'place: Go to Globe');
-  assert.ok(omnibarRows().includes('plan: Globe view'));
-  // "Home" reads as Reset view, a whole-view change, so it is no default.
-  await type('Home');
-  assert.equal(first(), 'plan: Reset view');
-  assert.equal(input.getAttribute('aria-activedescendant'), null);
-  // A general word is no command name: Enter on it clears nothing.
-  await type('everything');
-  assert.notEqual(first(), 'plan: Clear all layers');
-});
-
 test('an empty field has no default row, so a bare Enter asks nothing', async (t) => {
   const { type, key, input, voiceEvents, option } = omnibarFixture(t);
   await type('');
@@ -821,21 +766,6 @@ test('an empty field has no default row, so a bare Enter asks nothing', async (t
     input.getAttribute('aria-activedescendant'),
     'gev-omnibar-item-0',
   );
-});
-
-test('short place names that start like questions keep a place row first', async (t) => {
-  const { type } = omnibarFixture(t);
-  for (const text of ['Can Tho', 'Tell City']) {
-    await type(text);
-    const rows = omnibarRows();
-    assert.equal(rows[0], `place: Go to ${text}`, rows.join(' | '));
-    assert.ok(
-      rows.indexOf(`place: Go to ${text}`) <
-        rows.findIndex((row) => row.startsWith('ask:')),
-    );
-  }
-  await type('Can Tho?');
-  assert.match(omnibarRows()[0], /^ask: /);
 });
 
 test('near-miss lines in the field: clears, turning off, and a place named like a verb', async (t) => {
@@ -923,19 +853,6 @@ test('radio off in a plan flies there first and turns the radio off', async (t) 
     ['fly_to_location', { query: 'tokyo', waitForArrival: true }],
     ['control_radio', { action: 'disable' }],
   ]);
-});
-
-test('the field states what it controls and the mic its state', async (t) => {
-  const { $, type, input } = omnibarFixture(t);
-  input.blur();
-  await nextTick();
-  assert.equal(input.getAttribute('aria-controls'), null);
-  await type('flights');
-  assert.equal(input.getAttribute('aria-controls'), 'gev-omnibar-list');
-  assert.ok($('#gev-omnibar-list'));
-  const mic = $('.omnibar-mic');
-  // Off until a voice session is in voice mode.
-  assert.equal(mic.getAttribute('aria-pressed'), 'false');
 });
 
 test('the guide is a non-modal dialog that takes focus and only Escape', async (t) => {
@@ -1105,26 +1022,6 @@ test('a plan whose flight does not land stops before its layers', async (t) => {
   assert.deepEqual(mutations, []);
 });
 
-test('pressing the mic stops a plan still waiting on its flight', async (t) => {
-  const { type, key, pinia, mutations, voiceEvents, $ } = omnibarFixture(t);
-  let land;
-  useOmnibarStore(pinia).connectRunner((name) =>
-    name === 'fly_to_location'
-      ? new Promise((resolve) => {
-          land = () => resolve({ ok: true });
-        })
-      : { ok: true },
-  );
-  await type('go to Austin and show flights');
-  await key('Enter');
-  await new Promise((resolve) => setTimeout(resolve, 0));
-  $('#gev-omnibar .omnibar-mic').click();
-  assert.deepEqual(voiceEvents.at(-1), ['button']);
-  land();
-  await new Promise((resolve) => setTimeout(resolve, 0));
-  assert.deepEqual(mutations, []);
-});
-
 test('"how to measure distance" walks to Draw in Utilities', async (t) => {
   const { type, key, $ } = omnibarFixture(t);
   const rail = document.body.appendChild(document.createElement('div'));
@@ -1202,15 +1099,6 @@ test('Escape closes the list, then lets go of the empty field', async (t) => {
   await key('Escape');
   assert.equal(document.activeElement, input);
   await key('Escape');
-  assert.notEqual(document.activeElement, input);
-});
-
-test('asking GEV hands the keyboard to the chat', async (t) => {
-  const { type, key, input } = recordingOmnibar(t);
-  input.focus();
-  await type('how far is paris');
-  await key('Enter');
-  await new Promise((resolve) => setTimeout(resolve, 0));
   assert.notEqual(document.activeElement, input);
 });
 
@@ -1390,28 +1278,6 @@ test('a radio verb must apply to the radio', async (t) => {
   ]);
 });
 
-test('Ask GEV is no default for a word or two, and CJK names are places from two characters', async (t) => {
-  const { enter, voiceEvents, searched, input, type } = recordingOmnibar(t);
-  // Two letters are too few for a place or a question; "help" may be a
-  // place, so it searches rather than asking.
-  for (const text of ['NY', 'Uk', 'hi']) {
-    await type(text);
-    assert.equal(input.getAttribute('aria-activedescendant'), null, text);
-    await enter(text);
-  }
-  await enter('help');
-  assert.deepEqual(voiceEvents, []);
-  assert.deepEqual(searched.splice(0), ['help']);
-  for (const text of ['東京', '北京', '서울']) {
-    await type(text);
-    assert.equal(omnibarRows()[0], `place: Go to ${text}`, text);
-    await enter(text);
-  }
-  assert.deepEqual(searched, ['東京', '北京', '서울']);
-  await enter('what is here?');
-  assert.deepEqual(voiceEvents.at(-1), ['chat-ask', 'what is here?']);
-});
-
 test('the place service is asked about whole names, never about callsigns', async (t) => {
   const asked = [];
   const realFetch = globalThis.fetch;
@@ -1534,9 +1400,6 @@ const ENTER_TABLE = [
   ['how to', 'search(how to)'],
   ['Who is it', 'search(Who is it)'],
   ['N Y?', 'nothing'],
-  ['how far is paris', 'ask(how far is paris)'],
-  ['東京はどこ？', 'ask(東京はどこ？)'],
-  ['وين القاهرة؟', 'ask(وين القاهرة؟)'],
   ['what cheer', 'search(what cheer)'],
   ['List', 'search(List)'],
   ['Describe', 'search(Describe)'],
@@ -1592,12 +1455,8 @@ const ENTER_TABLE = [
   ['Tell City, Indiana', 'search(Tell City, Indiana)'],
   ['Can Tho', 'search(Can Tho)'],
   ['Can Tho, Vietnam', 'search(Can Tho, Vietnam)'],
-  ['what is here', 'ask(what is here)'],
-  ['how far is tokyo', 'ask(how far is tokyo)'],
   // An auxiliary's question without "?" offers GEV but runs nothing.
   ['is it raining in tokyo', 'nothing'],
-  ['is it raining in tokyo?', 'ask(is it raining in tokyo?)'],
-  ['where is tokyo?', 'ask(where is tokyo?)'],
   ['radio', 'search(radio)'],
   ['> radio', 'nothing'],
   ['radio near tokyo', 'search(tokyo)'],
@@ -1628,7 +1487,6 @@ const ENTER_TABLE = [
   ['Cockpit Country', 'search(Cockpit Country)'],
   ['enter cockpit', 'control_cockpit'],
   ['mic', 'search(mic)'],
-  ['Talk to GEV', 'mic'],
   ['display', 'nothing'],
   ['turn on', 'nothing'],
   ['flights', 'layer(flights,on)'],
@@ -1782,46 +1640,6 @@ function stubPhoton(t, features = () => []) {
   return asked;
 }
 const settle = (ms = 800) => new Promise((resolve) => setTimeout(resolve, ms));
-
-test('a row chosen with the keys stays chosen when rows arrive above it', async (t) => {
-  stubPhoton(t, (q) => [
-    {
-      geometry: { type: 'Point', coordinates: [2.35, 48.86] },
-      properties: {
-        name: 'Paris',
-        country: 'France',
-        countrycode: 'fr',
-        osm_value: 'city',
-      },
-    },
-    {
-      geometry: { type: 'Point', coordinates: [-95.55, 33.66] },
-      properties: {
-        name: `${q} Texas`,
-        country: 'United States',
-        countrycode: 'us',
-        osm_value: 'city',
-      },
-    },
-  ]);
-  const { type, key, voiceEvents, searched } = recordingOmnibar(t);
-  await type('Paris');
-  // Choose Ask GEV, the second row, before the suggestions come in.
-  assert.deepEqual(omnibarRows(), [
-    'place: Go to Paris',
-    'ask: Ask GEV: “Paris”',
-  ]);
-  await key('ArrowDown');
-  await settle();
-  assert.ok(omnibarRows().length > 2, omnibarRows().join(' | '));
-  await key('Enter');
-  await new Promise((resolve) => setTimeout(resolve, 0));
-  assert.deepEqual(searched, []);
-  assert.deepEqual(
-    voiceEvents.find(([kind]) => kind === 'chat-ask'),
-    ['chat-ask', 'Paris'],
-  );
-});
 
 test('a plan switches a layer by its state when it runs, not when it was read', async (t) => {
   const { type, key, switched, calls, layerList } = recordingOmnibar(t);
@@ -2262,24 +2080,6 @@ test('a newer explicit pick wins while Enter is waiting for the airport pack', a
   assert.equal(fly.mock.callCount(), 0);
   assert.deepEqual(picks, []);
   assert.equal(cards.card.identity.id, 'newer-site');
-});
-
-test('Omnibar keeps an Ask question until Chat accepts it', async (t) => {
-  const { pinia, input, type, option } = omnibarFixture(t);
-  let accepted = false;
-  useVoiceStore(pinia).connect({
-    emit(name, text, acknowledge) {
-      if (name === 'chat-ask') acknowledge?.(Promise.resolve(accepted));
-    },
-  });
-  await type('What is here?');
-  option('Ask').click();
-  await new Promise((resolve) => setTimeout(resolve, 0));
-  assert.equal(input.value, 'What is here?');
-  accepted = true;
-  option('Ask').click();
-  await new Promise((resolve) => setTimeout(resolve, 0));
-  assert.equal(input.value, '');
 });
 
 test('a picked place suggestion flies with its kind and extent, and is remembered with them', async (t) => {

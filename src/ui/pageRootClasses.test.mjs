@@ -12,7 +12,6 @@ import { createApp, h, nextTick, shallowRef, withDirectives } from 'vue';
 import { createPinia } from 'pinia';
 import { holdRootClass, vRootClass } from './rail/rootClass.js';
 import { assertSameNode } from '../testSupport/domAssert.mjs';
-import { createTestVoiceUi } from '../testSupport/voiceUi.mjs';
 import { worldClock } from '../time/worldClock.js';
 import { useEntityCardStore } from './stores/entityCard.js';
 import { useFirstRunStore } from './stores/firstRun.js';
@@ -22,7 +21,6 @@ import CommandDockView from './views/CommandDockView.vue';
 import IntelHudView from './views/IntelHudView.vue';
 import LayerPanelsView from './views/LayerPanelsView.vue';
 import StoriesView from './views/StoriesView.vue';
-import WelcomeView from './views/WelcomeView.vue';
 import Omnibar from './views/panels/Omnibar.vue';
 import WorldTimeline from './views/panels/WorldTimeline.vue';
 
@@ -151,35 +149,6 @@ test('closing a street-level photo from the Omnibar dismisses its card', async (
   assert.equal(cards.wasDismissed(key), true);
 });
 
-test('the dock holds dock-has-voice and assistant-voice-mode with its voice control', async (t) => {
-  const { pinia, unmount } = mount(t, CommandDockView);
-  await settle();
-  assertSameNode(
-    document.querySelector('#command-dock > #gev-voice-control'),
-    null,
-  );
-  assert.ok(!on('dock-has-voice'));
-  const ui = createTestVoiceUi({ pinia });
-  await settle();
-  assert.ok(document.querySelector('#command-dock > #gev-voice-control'));
-  assert.ok(on('dock-has-voice'));
-  assert.ok(!on('assistant-voice-mode'));
-  ui.replace('root', { ...ui.state.root, assistantMode: 'voice' });
-  await settle();
-  assert.equal(
-    document.getElementById('gev-voice-control').dataset.assistantMode,
-    'voice',
-  );
-  assert.ok(on('assistant-voice-mode'));
-  ui.replace('root', { ...ui.state.root, assistantMode: 'chat' });
-  await settle();
-  assert.ok(!on('assistant-voice-mode'));
-  ui.replace('root', { ...ui.state.root, assistantMode: 'voice' });
-  await settle();
-  unmount();
-  assert.ok(!on('dock-has-voice') && !on('assistant-voice-mode'));
-});
-
 test('the HUD holds only the root class for its active layout', async (t) => {
   const { pinia, unmount } = mount(t, IntelHudView);
   const store = useHudStore(pinia);
@@ -208,32 +177,6 @@ test('the HUD holds only the root class for its active layout', async (t) => {
   }
   unmount();
   assert.ok(!on('hud-minimal-active') && !on('hud-tactical-active'));
-});
-
-test('launcher-shown is on while the first-run launcher is on the page', async (t) => {
-  const { pinia } = mount(t, WelcomeView);
-  const store = useFirstRunStore(pinia);
-  await settle();
-  assert.ok(document.getElementById('first-run-launcher'));
-  assert.ok(on('launcher-shown'), 'drawn hidden before it is presented');
-  store.publish({ removed: false, shown: true, visible: true });
-  await settle();
-  assert.ok(on('launcher-shown'));
-  store.publish({ removed: true });
-  await settle();
-  assertSameNode(document.getElementById('first-run-launcher'), null);
-  assert.ok(!on('launcher-shown'));
-});
-
-test('a launcher removed outside the welcome view clears launcher-shown', async (t) => {
-  mount(t, WelcomeView);
-  await settle();
-  assert.ok(on('launcher-shown'));
-  // As a page clearing the first-run dialog by hand does: `body:has()` stopped
-  // matching, so the class goes too.
-  document.getElementById('first-run-launcher').remove();
-  await settle();
-  assert.ok(!on('launcher-shown'));
 });
 
 test('the World Timeline holds has-world-timeline while it is drawn', async (t) => {
@@ -448,7 +391,6 @@ const ROOT_CLASSES = Object.freeze({
   'omnibar-has-results': '#gev-omnibar.has-results',
   'assistant-voice-mode': "#gev-voice-control[data-assistant-mode='voice']",
   'left-panel-open': '#left-panel-stack > .panel-collapsible:not(.collapsed)',
-  'launcher-shown': '#first-run-launcher',
   'loading-screen-shown': '#loading-screen:not(.hidden)',
   'has-world-timeline': '#world-timeline',
 });

@@ -3,7 +3,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { controlRadio } from '../../voice/gevActions.js';
-import { RealtimeRadio } from '../../voice/realtimeRadio.js';
 import { DataLayerManager } from '../../testSupport/dataLayerManager.mjs';
 import { createRadioLayer } from './index.js';
 import { bindFakeDraw } from '../../testSupport/fakeDrawPort.mjs';
@@ -170,49 +169,6 @@ test('a pinned station playing as the layers are cleared plays on, live, without
   layer.pause({ origin: 'user' });
   assert.equal(layer.getUIState().audioState, 'paused');
   layer.stopPlayback({ origin: 'user' });
-  assert.equal(layer.getUIState().audioState, 'stopped');
-});
-
-test('voice resumes the retained station through its muted handoff with Radio still off', async (t) => {
-  const { layer, manager, drawn } = await radioOnWithStation(t);
-  layer.keepStreamWhenOff((id) => id === ID_A);
-  await play(layer, ID_A);
-  await manager.setEnabled('radio', false, { origin: 'user' });
-  layer.pause({ origin: 'user' });
-  const channel = { readyState: 'open' };
-  let heard = false;
-  const voice = new RealtimeRadio({
-    readRadioLayer: () => layer,
-    readDataManager: () => manager,
-    readChannel: () => channel,
-    readUserTurnPending: () => false,
-    readSessionId: () => 'test',
-    operations: {
-      debugLog() {},
-      stop() {
-        assert.fail('voice stays open while Radio plays');
-      },
-      mayReleaseRadio: () => {
-        heard = true;
-        return true;
-      },
-    },
-  });
-  const prepared = await controlRadio({}, manager, { action: 'resume' });
-  assert.equal(manager.isEnabled('radio'), false);
-  assert.equal(prepared.radioPlaybackRequested, true);
-  assert.equal(layer.getUIState().audioState, 'paused');
-  voice.setPendingPlayback(prepared);
-  await voice.startPendingRadioHandoff();
-  assert.equal(heard, true, 'Radio is let through once playing');
-  assert.equal(layer.getUIState().voiceDucked, false);
-  assert.equal(layer.getUIState().playingStationId, ID_A);
-  assert.equal(layer.getUIState().audioState, 'playing');
-  assert.equal(FakeAudio.made.at(-1).paused, false);
-  assert.equal(drawn(), 0);
-
-  layer.stopPlayback({ origin: 'user' });
-  assert.equal(await layer.playForVoice({ resumeStationId: ID_A }), false);
   assert.equal(layer.getUIState().audioState, 'stopped');
 });
 

@@ -93,8 +93,6 @@ const OUTCOMES = [
   ['North up.', 'camera(northUp)'],
   ['please north up', 'camera(northUp)'],
   ['Clear all layers!', 'camera(clear)'],
-  ['what’s here', 'ask(what’s here)'],
-  ['what’s here?', 'ask(what’s here?)'],
   ['Paris, Texas.', 'search(Paris, Texas.)'],
   ['Washington D.C.', 'search(Washington D.C.)'],
   ['please', 'search(please)'],
@@ -105,9 +103,6 @@ const OUTCOMES = [
   ['Where Is My Mind', 'search(Where Is My Mind)'],
   ['can you show me', 'nothing'],
   ['is it raining in tokyo', 'nothing'],
-  ['is it raining in tokyo?', 'ask(is it raining in tokyo?)'],
-  ['where is my mind', 'ask(where is my mind)'],
-  ['how far is paris', 'ask(how far is paris)'],
   ['Can Tho City', 'search(Can Tho City)'],
   ['Is there', 'search(Is there)'],
   // Pasted sentences are no place, and words about a layer are no place.
@@ -139,7 +134,6 @@ const OUTCOMES = [
   ['draw well', 'search(draw well)'],
   ['draw a line', 'open-draw'],
   ['How To Train Your Dragon', 'nothing'],
-  ['how to see satelites', 'ask(how to see satelites)'],
   ['Train Station', 'search(Train Station)'],
   ['Traffic Status', 'search(Traffic Status)'],
   ['Remove Island', 'search(Remove Island)'],
@@ -154,8 +148,6 @@ const OUTCOMES = [
   ['Ho Chi Minh City?', 'nothing'],
   ['Santa Cruz de la Sierra?', 'nothing'],
   ['東京都？', 'nothing'],
-  ['東京はどこ？', 'ask(東京はどこ？)'],
-  ['is it far?', 'ask(is it far?)'],
   ['how about the weather in paris today?', 'nothing'],
   // a switch with its place after "in" asks;
   // a vague "how do I" runs no walk; names with "senha" or "xox" in them
@@ -182,7 +174,6 @@ const OUTCOMES = [
   ['play radio tokyo', 'fly(tokyo) + radio(enable)'],
   ["what's up", "search(what's up)"],
   ["how's it going", "search(how's it going)"],
-  ["what's the weather in paris", "ask(what's the weather in paris)"],
   ['Hauptstrasse 12 10115 Berlin', 'search(Hauptstrasse 12 10115 Berlin)'],
   // "of" and "at" may join the words of a name; CJK addresses and
   // postcodes are places.
@@ -765,7 +756,7 @@ test('"everything except" keeps the layers named and switches off the rest', () 
   });
   assert.deepEqual(
     unread.rows.map((row) => row.kind),
-    ['ask'],
+    [],
   );
   assert.equal(unread.defaultIndex, -1);
   const alone = createOmnibar({ layers: layers(['flights']) });
@@ -774,7 +765,7 @@ test('"everything except" keeps the layers named and switches off the rest', () 
     'none',
   );
   // Naming no layer to keep is not this reading.
-  assert.notEqual(first('hide everything except the coast').kind, 'plan');
+  assert.notEqual(first('hide everything except the coast')?.kind, 'plan');
 });
 
 test('"from the map" and a doubled verb do not change the request', () => {

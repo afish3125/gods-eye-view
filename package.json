@@ -27,8 +27,6 @@
     "adsb",
     "ais",
     "satellites",
-    "voice-control",
-    "openai-realtime",
     "visualization"
   ],
   "scripts": {
@@ -156,12 +154,6 @@
     "./server/providers/news": {
       "node": "./server/providers/news.js"
     },
-    "./server/providers/openai": {
-      "node": "./server/providers/openai.js"
-    },
-    "./server/standalone/key-setup": {
-      "node": "./server/standalone/key-setup.js"
-    },
     "./search": "./src/search/index.js",
     "./ui/panels": "./src/ui/panelDisclosure.js",
     "./ui/surfaces": "./src/ui/surfaceKeyboard.js",
@@ -225,11 +217,6 @@
     "./maps/terrain": "./src/render/cesium/mapTerrain.js",
     "./maps/3d": "./src/render/cesium/google3d.js",
     "./maps/defaults": "./src/maps/defaultSources.js",
-    "./voice/controller": "./src/voice/realtimeController.js",
-    "./voice/control": "./src/voice/control.js",
-    "./voice/realtime-backend": "./src/voice/realtimeBackend.js",
-    "./voice/commands": "./src/voice/commands.js",
-    "./voice/cost": "./src/voice/voiceCost.js",
     "./application/scene": "./src/app/scene.js",
     "./application/controls": "./src/app/controls.js",
     "./application/data": "./src/app/data.js",
@@ -243,7 +230,6 @@
     "./application/errors": "./src/app/errors.js",
     "./ui/composition": "./src/ui/composition.js",
     "./ui/hud": "./src/hud.js",
-    "./standalone/settings": "./src/keySetup.js",
     "./voice/actions": "./src/voice/gevActions.js",
     "./annotations": "./src/annotations/index.js",
     "./context": "./src/data/contextStore.js",
@@ -275,9 +261,6 @@
     "./sources/cctv-types": "./src/sources/cctvTypes.js",
     "./sources/regional": "./src/data/regionalModel.js",
     "./voice/action-schemas": "./src/voice/actionSchemas.js",
-    "./voice/session": "./src/voice/session.js",
-    "./voice/session-controls": "./src/voice/sessionCommands.js",
-    "./voice/realtime-session": "./src/voice/realtimeSession.js",
     "./layers/alpr/source": "./src/layers/alpr/source.js",
     "./layers/bikeshare/source": "./src/layers/bikeshare/source.js",
     "./layers/cctv/source": "./src/layers/cctv/source.js",
