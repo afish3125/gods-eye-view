@@ -4,6 +4,7 @@ import { resolveAllowedHosts } from '../../build/allowedHosts.js';
 import { createBrowserViteConfig } from '../../build/vite.js';
 import { localProviderPlugins } from '../providers/local.js';
 import { localMcpPlugin } from '../mcp/plugin.js';
+import { apiBasePlugin, normalizeBase } from './apiBase.js';
 import { apiNotFoundPlugin } from './api-not-found.js';
 import { conformanceReferencesPlugin } from './conformance-references.js';
 import { googleTokenUnavailablePlugin } from './google-token-unavailable.js';
@@ -39,7 +40,9 @@ export function standaloneConfig(
 ) {
   applyEnvFiles(() => loadEnv(mode, root, ''));
   const tools = standaloneVoiceTools();
-  return createBrowserViteConfig({
+  // GEV_BASE_PATH=/apps/globe/ hosts the app under a sub-path (see apiBase.js).
+  const base = normalizeBase(process.env.GEV_BASE_PATH);
+  const config = createBrowserViteConfig({
     plugins: [
       ...localProviderPlugins({
         realtime: { tools },
@@ -61,6 +64,9 @@ export function standaloneConfig(
     allowedHosts: resolveAllowedHosts(process.env.GEV_ALLOWED_HOSTS),
     command,
   });
+  // Only with a sub-path: the default config (and the tests that pin its plugin order) stay as upstream has it.
+  if (base === '/') return config;
+  return { ...config, base, plugins: [apiBasePlugin(base, root), ...config.plugins] };
 }
 
 export default defineConfig(standaloneConfig);
