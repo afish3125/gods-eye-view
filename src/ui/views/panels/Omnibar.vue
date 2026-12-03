@@ -20,7 +20,6 @@ import { useGlobeActionsStore } from '../../stores/globeActions.js';
 import { useLocationStore } from '../../stores/location.js';
 import { useOmnibarStore } from '../../stores/omnibar.js';
 import UiCloseButton from '../../kit/UiCloseButton.vue';
-import { useVoiceStore } from '../../stores/voice.js';
 import { worldClock } from '../../../time/worldClock.js';
 import {
   clearSpotlight,
@@ -31,9 +30,8 @@ import UiButton from '../../kit/UiButton.vue';
 import UiIcon from '../../kit/UiIcon.vue';
 import { vRootClass } from '../../rail/rootClass.js';
 
-// One field for places, layers and questions. Places run through the location
-// controls, layers through the shell's omnibar actions, and anything else can
-// go to GEV's typed chat. The mic starts voice, as the dock's button does.
+// One field for places, layers and things on the map. Places run through the
+// location controls, layers through the shell's omnibar actions.
 const { controls, runner } = storeToRefs(useOmnibarStore());
 const entityTitle = (item) => sayWords(item.titleWords, item.title);
 
@@ -58,7 +56,6 @@ const PRESET_CITIES = Object.entries(CITY_POIS).map(([id, city]) => ({
   name: city.name,
   pois: city.pois,
 }));
-const voice = useVoiceStore();
 const entityCard = useEntityCardStore();
 
 const input = ref(null);
@@ -85,15 +82,6 @@ const searchError = computed(() =>
   locationView.value?.searchOrigin === 'omnibar' && searchedFor.value === query.value ? locationView.value.searchError : '',
 );
 const feedback = computed(() => error.value || searchError.value);
-const voiceOn = computed(() => voice.view?.root?.assistantMode === 'voice');
-// Voice taking over supersedes whatever the field was still running: a plan
-// waiting on its flight changes nothing afterwards.
-watch(voiceOn, (active) => {
-  if (!active) return;
-  supersede();
-  busy.value = false;
-});
-const assistantOpen = computed(() => voice.view?.root?.chatOpen || voice.view?.voicePanel?.hidden === false);
 watch(feedback, (message) => {
   if (message && results.value) results.value.scrollTop = 0;
 }, { flush: 'post' });
@@ -160,8 +148,7 @@ watch(query, (value) => {
   // Only text that may name a place goes to the place service, and only the
   // part that names it: never a question, a sentence, a command, a
   // switch, coordinates or an aircraft code (see placeQuery).
-  // Nothing is looked up for a field hidden under voice.
-  const asked = suggester.enabled && !voiceOn.value ? reader.value.placeQuery(text) : null;
+  const asked = suggester.enabled ? reader.value.placeQuery(text) : null;
   if (!asked) {
     places.value = [];
     placesFor.value = '';
@@ -214,7 +201,7 @@ watch(query, async (value) => {
 // Things anywhere, from the host's lookup when it gives one (the
 // `entityLookup` option, src/app/controls.js), asked with the typed line once
 // typing pauses: only a bare name, code or number (lookupQuery in
-// omnibarRows.js), never while voice has the field. An edit or closing the
+// omnibarRows.js). An edit or closing the
 // field aborts the request.
 const found = ref([]);
 const foundFor = ref('');
@@ -225,7 +212,7 @@ let foundTimer = null;
 let foundPending = null;
 let foundSettle = null;
 /** Whether the line goes to the host's lookup. */
-const asksHost = (text) => typeof controls.value?.lookupEntities === 'function' && !voiceOn.value && Boolean(reader.value.lookupQuery(text));
+const asksHost = (text) => typeof controls.value?.lookupEntities === 'function' && Boolean(reader.value.lookupQuery(text));
 watch(query, (value) => {
   const text = value.trim();
   clearTimeout(foundTimer);
@@ -660,9 +647,9 @@ const countQuery = computed(() => {
 });
 
 // ── Empty field ──────────────────────────────────────────────────────
-// With nothing typed or selected: what the view shows. "What's here?" asks
-// GEV about it, the strip lists the nearest things in view, and the most
-// used layers that are off can be turned on here.
+// With nothing typed or selected: what the view shows. The strip lists the
+// nearest things in view, and the most used layers that are off can be turned
+// on here.
 const viewPlace = ref(null);
 let viewPlaceFor = '';
 watch(
@@ -694,7 +681,6 @@ const built = computed(() => {
     selection: card
       ? { title: card.title, layerName: card.layerName, canFollow: entityCard.canFollow(), canCockpit: entityCard.canCockpit() }
       : null,
-    viewPlace: viewPlace.value,
     counted: text ? countQuery.value : null,
   });
 });
@@ -785,9 +771,7 @@ function openDrawOptions() {
 /** The row Enter picks before any is chosen with the keyboard, or -1. */
 const defaultRow = computed(() => built.value.defaultIndex);
 
-// While voice is on the list gives way to the waveform: it is not open, and
-// Enter runs nothing.
-const open = computed(() => focused.value && !dismissed.value && !voiceOn.value && (items.value.length > 0 || Boolean(strip.value)));
+const open = computed(() => focused.value && !dismissed.value && (items.value.length > 0 || Boolean(strip.value)));
 
 // Recent chips from the bundled packs credit Wikidata.
 watch(
@@ -797,8 +781,7 @@ watch(
   },
 );
 const noCommand = computed(() => focused.value && !dismissed.value && query.value.trim().startsWith('>') && !items.value.length);
-// An error stays in view while voice is on, even with the voice panel open.
-const showFeedback = computed(() => feedback.value && (focused.value || !assistantOpen.value || voiceOn.value));
+const showFeedback = computed(() => Boolean(feedback.value));
 const showResults = computed(() => open.value || showFeedback.value || noCommand.value);
 
 function onInput(event) {
@@ -830,15 +813,6 @@ function reset({ blur = true } = {}) {
   chosenKey.value = null;
   inStrip.value = false;
   if (blur) input.value?.blur();
-}
-
-function askGev(text) {
-  if (!voice.controls) throw new Error();
-  voice.controls.emit('chat-restore');
-  // Keep the original field until the chat session accepts this question.
-  let submission = false;
-  voice.controls.emit('chat-ask', text, result => { submission = result; });
-  return submission;
 }
 
 /**
@@ -1014,11 +988,9 @@ async function choose(item, { viaKey = false } = {}) {
   busy.value = true;
   error.value = '';
   try {
-    if (item.kind === 'view-ask') entityCard.askAboutView(entityCard.inView({ viewport: true }));
-    else if (item.kind === 'sel-fly') entityCard.flyTo();
+    if (item.kind === 'sel-fly') entityCard.flyTo();
     else if (item.kind === 'sel-follow') entityCard.follow();
     else if (item.kind === 'sel-cockpit') entityCard.cockpit();
-    else if (item.kind === 'sel-ask') entityCard.ask();
     else if (item.kind === 'sel-close') entityCard.clear({ dismiss: true });
     else if (item.kind === 'count-show' || item.kind === 'place') {
       const { coords, place } = item;
@@ -1072,11 +1044,6 @@ async function choose(item, { viaKey = false } = {}) {
       if (!shown && !found.picked) throw new Error();
     }
     else if (item.kind === 'plan') await runPlan(item.steps, current);
-    else if (item.kind === 'mic') {
-      // No voice connected: the row fails rather than passing for done.
-      if (!voice.controls) throw new Error();
-      onMic();
-    }
     else if (item.kind === 'open-draw') openDrawOptions();
     else if (item.kind === 'guide') {
       const steps = item.guide.settings
@@ -1097,12 +1064,12 @@ async function choose(item, { viaKey = false } = {}) {
         stopGuide = startGuide(steps, { title: t('Guide') });
       }
       return;
-    } else if (item.kind === 'ask' && !await askGev(item.query)) throw new Error();
+    }
     // Run with Enter, the field keeps focus, ready for the next line. Rows
-    // that hand the keyboard to something else let it go: chat, voice, the
-    // cockpit, following and drawing.
+    // that hand the keyboard to something else let it go: the cockpit,
+    // following and drawing.
     const handsOff =
-      ['ask', 'sel-ask', 'view-ask', 'mic', 'open-draw', 'sel-cockpit', 'sel-follow'].includes(item.kind) ||
+      ['open-draw', 'sel-cockpit', 'sel-follow'].includes(item.kind) ||
       (item.kind === 'plan' && item.steps.some((step) => step.kind === 'cockpit' || step.kind === 'follow'));
     if (current === generation) reset({ blur: handsOff || !keepsFocus(viaKey) });
   } catch (failure) {
@@ -1216,8 +1183,7 @@ function isShown(element) {
 }
 
 function onGlobalKeydown(event) {
-  // With voice on the field is hidden: the shortcut does not focus it.
-  if (event.defaultPrevented || event.isComposing || voiceOn.value || exclusiveSurfaceActive() || !input.value?.getClientRects().length) return;
+  if (event.defaultPrevented || event.isComposing || exclusiveSurfaceActive() || !input.value?.getClientRects().length) return;
   // An open modal dialog, or focus inside any dialog (the guide), keeps its
   // keys: the shortcut does not pull focus out of it. A modal counts only
   // while it is shown: one kept in a hidden container is closed.
@@ -1255,16 +1221,6 @@ onBeforeUnmount(() => {
   unsubSpotlight = null;
   document.removeEventListener('keydown', onGlobalKeydown);
 });
-
-/** The mic button; pressing it supersedes a plan still running. */
-function onMic(stopRunning = false) {
-  if (exclusiveSurfaceActive()) return;
-  if (stopRunning) {
-    supersede();
-    busy.value = false;
-  }
-  voice.controls?.emit('button');
-}
 
 const shortcut = computed(() => (isMac ? '⌘K' : 'Ctrl K'));
 
@@ -1324,8 +1280,8 @@ watch(
         :aria-busy="String(busy)"
         :aria-invalid="showFeedback ? 'true' : undefined"
         :aria-describedby="showFeedback ? 'omnibar-error' : undefined"
-        :aria-label="t('Search places, layers and things on the map, or ask GEV')"
-        :placeholder="t('Search places, layers, flights… or ask GEV  ·  > for commands')"
+        :aria-label="t('Search places, layers and things on the map')"
+        :placeholder="t('Search places, layers, flights…')"
         :value="query"
         @input="onInput"
         @compositionend="onInput"
@@ -1409,7 +1365,6 @@ watch(
   background: rgba(5, 16, 26, 0.88);
   border: 1px solid rgba(54, 220, 255, 0.55);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(18px);
   color: #e6fbff;
   font: 600 0.7rem var(--font-mono, monospace);
   letter-spacing: 0.03em;
@@ -1462,7 +1417,6 @@ watch(
   border: 1px solid var(--glass-border);
   border-radius: 10px;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(24px) saturate(1.4);
 }
 .omnibar-field:focus-within {
   border-color: rgba(54, 220, 255, 0.6);
@@ -1501,24 +1455,6 @@ watch(
 button { color: inherit; background: transparent; border: 0; cursor: pointer; padding: 6px; }
 button:disabled { opacity: .4; cursor: default; }
 button:focus-visible { outline: 2px solid #7bd3ef; outline-offset: -2px; }
-.omnibar-mic {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--omnibar-mic-size, 2rem);
-  height: var(--omnibar-mic-size, 2rem);
-  padding: 0;
-  color: #30c2e0;
-  background: rgba(29, 69, 81, 0.25);
-  border: 1px solid rgba(48, 194, 224, 0.4);
-  border-radius: 8px;
-}
-.omnibar-mic.active,
-.omnibar-mic:not(:disabled):is(:hover, :focus-visible) {
-  color: #36dcff;
-  background: rgba(25, 151, 178, 0.2);
-  border-color: #36dcff;
-}
 .omnibar-edge {
   display: none;
   position: absolute;
@@ -1531,7 +1467,7 @@ button:focus-visible { outline: 2px solid #7bd3ef; outline-offset: -2px; }
   mask-composite: exclude;
 }
 @media (prefers-reduced-motion: no-preference) and (pointer: fine) {
-  .omnibar-field:focus-within .omnibar-edge { display: block; animation: gev-border-orbit 4s linear infinite; }
+  .omnibar-field:focus-within .omnibar-edge { display: block; animation: gev-border-orbit 4s linear 1; }
 }
 .omnibar-results {
   /* Suggestions and feedback share the space below the field and above credits. */
@@ -1548,7 +1484,6 @@ button:focus-visible { outline: 2px solid #7bd3ef; outline-offset: -2px; }
   border-top: 0;
   border-radius: 0 0 10px 10px;
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(26px) saturate(1.2);
 }
 ul, p { margin: 0; }
 ul { padding: var(--omnibar-result-padding, 0.3rem); list-style: none; }

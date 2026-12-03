@@ -174,8 +174,6 @@
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
 :root #pp-toggles .pp-panel-body > .pp-toggle-btn {

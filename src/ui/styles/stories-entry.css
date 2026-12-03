@@ -37,8 +37,6 @@
 #gev-stories .glass {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
 }
 #gev-stories .tbtn {
   height: 38px;
@@ -49,8 +47,6 @@
   gap: 8px;
   border: 1px solid var(--glass-border);
   background: var(--glass-bg);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   font: 500 12px var(--font-mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -237,8 +233,6 @@ body.cockpit-mode #gev-stories .gs-pop {
 #gev-stories .gs-entry,
 #gev-stories .gs-pop,
 #gev-stories .gs-opened-toast {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 #gev-stories .gs-entry {
   background: rgba(6, 24, 34, 0.92);

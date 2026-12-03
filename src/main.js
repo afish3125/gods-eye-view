@@ -5,8 +5,10 @@ import { t } from './i18n/index.js';
 import { PHOTON_SETTING as photonSetting } from './search/photonSetting.js';
 
 // The page's language loads before any view renders: its catalog, then the
-// application that renders in it.
-const application = startPageLocale(document).then(() =>
+// application that renders in it. Jarvis is English only (decision #14): the
+// URL, the stored choice and the browser's languages are not consulted.
+const ENGLISH_ONLY = { location: null, storage: null, languages: [] };
+const application = startPageLocale(document, ENGLISH_ONLY).then(() =>
   createStandaloneApplication({
     googleApiKey: import.meta.env.GOOGLE_MAPS_API_KEY,
     cesiumToken: import.meta.env.CESIUM_ION_TOKEN,

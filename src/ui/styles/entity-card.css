@@ -1790,8 +1790,6 @@
   /* Narrower on a phone, and the same on both sides. */
   padding: clamp(0.75rem, 5vw, 2rem);
   background: rgba(2, 4, 8, 0.55);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
   animation: cctv-popup-in 160ms ease;
 }
 
@@ -2311,7 +2309,7 @@
   font-size: 0.52rem;
   letter-spacing: 0.14rem;
   text-transform: uppercase;
-  animation: aircraft-hero-blink 1.1s steps(1, end) infinite;
+  animation: aircraft-hero-blink 1.1s steps(1, end) 1;
 }
 
 @keyframes aircraft-hero-blink {
@@ -2599,8 +2597,6 @@
   margin: 0;
   background: rgba(10, 14, 20, 0.78);
   border-color: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 /* Play/Pause on its own, in the hero's opposite bottom corner. */
 .entity-hero .entity-hero__play {
@@ -2771,7 +2767,7 @@
   width: 10px;
   height: 10px;
   border: 0 solid var(--hud-line);
-  animation: preview-hud-breathe 3.2s ease-in-out infinite;
+  animation: preview-hud-breathe 3.2s ease-in-out 1;
 }
 
 .preview-hud__corner--tl {
@@ -2819,7 +2815,7 @@
   height: 1px;
   background: #e8fbff;
   box-shadow: 0 0 4px rgba(200, 236, 248, 0.8);
-  animation: preview-hud-ride 5.5s ease-in-out infinite alternate;
+  animation: preview-hud-ride 5.5s ease-in-out 1 alternate;
 }
 .preview-hud__scale {
   position: absolute;
@@ -2852,7 +2848,7 @@
     #000 80%,
     transparent
   );
-  animation: preview-hud-crawl 6s linear infinite;
+  animation: preview-hud-crawl 6s linear 1;
 }
 .preview-hud__meter {
   position: absolute;
@@ -2869,7 +2865,7 @@
   height: 100%;
   background: var(--hud-line);
   transform-origin: bottom;
-  animation: preview-hud-level 1.4s ease-in-out infinite;
+  animation: preview-hud-level 1.4s ease-in-out 1;
 }
 
 .preview-hud__meter i:nth-child(2) {
@@ -2888,7 +2884,7 @@
   margin: 0 0 3px 4px;
   border-radius: 50%;
   background: #ff5a5a;
-  animation: preview-hud-blink 1.2s steps(1, end) infinite;
+  animation: preview-hud-blink 1.2s steps(1, end) 1;
 }
 .preview-hud__ring {
   position: absolute;
@@ -2907,7 +2903,7 @@
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
   transform-origin: 0 0;
-  animation: preview-hud-turn 30s linear infinite;
+  animation: preview-hud-turn 30s linear 1;
 }
 
 .preview-hud__ticks {
@@ -3091,7 +3087,7 @@
     transparent
   );
   transition: background-position-y 1.2s linear;
-  animation: flight-cockpit-jitter 2.6s ease-in-out infinite;
+  animation: flight-cockpit-jitter 2.6s ease-in-out 1;
 }
 
 .flight-cockpit__tape--speed .flight-cockpit__ticks {
@@ -3400,10 +3396,6 @@
   font-size: 0.66rem;
 }
 
-#entity-card .entity-card__action--ask-icon {
-  flex: 0 0 2.4rem;
-}
-
 .entity-card__flag {
   margin-inline-end: 0.3rem;
   font-size: 0.85rem;
@@ -3627,7 +3619,7 @@
 
 .feed-dot[data-state='live'] {
   background: #4be3a0;
-  animation: feed-dot-pulse 1.6s ease-in-out infinite;
+  animation: feed-dot-pulse 1.6s ease-in-out 1;
 }
 
 .feed-dot[data-state='paused'] {
@@ -4873,7 +4865,7 @@ button.airport-link:focus-visible {
   display: inline-block;
   padding-inline: 0.6rem;
   margin-inline-start: -0.6rem;
-  animation: marquee-scroll var(--marquee-duration, 10s) linear infinite;
+  animation: marquee-scroll var(--marquee-duration, 10s) linear 1;
 }
 
 .radio-stations__now:is(:hover, :focus-within) .marquee__text,

@@ -1,0 +1,151 @@
+/* The Jarvis look (gev patch 3). Loaded last, after /hub/theme.css (index.html):
+   it maps this app's own tokens onto the shared Jarvis tokens and calms the shell.
+   Touches tokens, the top rows and the HUD only; the cards keep their own styling.
+   The globe stays a dark scene: the accent follows the Jarvis colour theme, the
+   panels follow the tokens. */
+
+:root,
+#gev-stories {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: var(--font-sans);
+  --accent: var(--color-accent, #5cc8db);
+  --accent-dim: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-glow: color-mix(in srgb, var(--accent) 16%, transparent);
+  --bg-dark: var(--color-bg, #0f1115);
+  --menu-bg: var(--color-surface, #181b22);
+  --glass-bg: color-mix(in srgb, var(--color-bg, #0f1115) 92%, transparent);
+  --glass-border: var(--color-border, #262a33);
+  --glass-border-hover: var(--color-input-border, #343944);
+  --text-primary: var(--color-text, #e8eaed);
+  --text-secondary: var(--color-text-secondary, #9aa0a6);
+  --text-dim: var(--color-text-tertiary, #868c94);
+  --panel-radius: var(--radius-xl, 1.25rem);
+  --btn-radius: var(--radius-md, 0.75rem);
+  --dock-label-color: var(--color-text-secondary, #9aa0a6);
+  --dock-label-font-size: 0.72rem;
+  --dock-label-letter-spacing: 0.02rem;
+}
+
+/* On a phone every top row sits below the shared bar. */
+:root {
+  --mobile-top-inset: var(--j-bar-h, env(safe-area-inset-top, 0px));
+}
+/* The globe is full screen: the bar overlays it, the shell offsets itself. */
+html.j-has-bar {
+  padding-top: 0;
+}
+
+/* The shared bar says "Globe"; the app's own wordmark, tagline and style readout go. */
+#title-bar .title-glow,
+#title-bar #title-wordmark,
+#title-bar .subtitle,
+#style-indicator,
+#gev-stories .gs-pop {
+  display: none !important;
+}
+#title-bar .title-logo {
+  filter: none;
+}
+#loading-screen h2 {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+#loading-screen .loader-status {
+  letter-spacing: 0;
+}
+
+/* Wide screens: the bar floats as two chips over the globe (no band), the
+   logo/home button moves right of the back chip. */
+@media (min-width: 721px) {
+  #j-bar {
+    background: transparent;
+    pointer-events: none;
+    height: 56px;
+  }
+  #j-bar a,
+  #j-bar button {
+    pointer-events: auto;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+  }
+  #j-title {
+    display: none;
+  }
+  #j-bar button {
+    grid-column: 3;
+  }
+  body:not(.mobile-shell) #gev-stories .gs-entry {
+    top: 12px !important;
+    right: 72px !important;
+  }
+  body:not(.mobile-shell) #title-bar {
+    top: 10px;
+    inset-inline-start: 140px;
+  }
+}
+
+/* The HUD: time, position, altitude. No banners, brackets or sensor jargon. */
+.hud-classification,
+.hud-system,
+.hud-bracket,
+.hud-sonar {
+  display: none !important;
+}
+#intel-hud {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
+}
+
+/* Phone-sized controls: 44px targets for the top actions and the Stories entry. */
+body.mobile-shell #top-center-actions :is(button, a, [role='button']),
+body.mobile-shell #gev-stories .gs-entry {
+  min-width: 44px;
+  min-height: 44px;
+}
+body.mobile-shell #gev-stories .gs-entry.gs-entry-compact {
+  width: 44px;
+  height: 44px;
+}
+
+/* Phone layout (no voice dock any more): row 1 = logo + actions, row 2 = search
+   + Stories, then the one-line HUD. Every row is offset by the shared bar. */
+body.mobile-shell #gev-omnibar {
+  --omnibar-top: calc(var(--mobile-top-inset) + 70px);
+  --omnibar-field-height: 44px;
+  left: 12px;
+  right: 68px;
+  width: auto;
+  transform: none;
+}
+body.mobile-shell #gev-stories .gs-entry {
+  top: calc(var(--mobile-top-inset) + 70px) !important;
+  right: 12px !important;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+}
+body.mobile-shell #gev-stories .gs-entry span {
+  display: none;
+}
+body.mobile-shell #intel-hud .hud-bottom-left {
+  top: calc(var(--mobile-top-inset) + 124px);
+  font-size: 11px;
+}
+
+/* Performance (GE4c suspect 3): no backdrop-filter anywhere (the blur behind a
+   panel is redone every frame over the WebGL canvas), panels are semi-opaque
+   solids; no CSS animation loops (animations run once, on the state change that
+   shows them; the two spinners loop only while something loads). Reduced
+   motion switches them off. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.001ms !important;
+  }
+}

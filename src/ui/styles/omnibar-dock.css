@@ -56,7 +56,6 @@ body:not(.cockpit-mode):not(.scene-playback-mode):not(.ui-clean-view):not(
     box-shadow:
       inset 0 1px 0 rgba(200, 245, 255, 0.07),
       0 12px 32px rgba(0, 0, 0, 0.45);
-    backdrop-filter: none;
   }
   &:is(.omnibar-focus-within *, #gev-omnibar:focus-within)
     #command-dock
@@ -187,7 +186,6 @@ body:not(.cockpit-mode):not(.scene-playback-mode):not(.ui-clean-view):not(
     border-radius: 9px;
     background: rgba(172, 219, 239, 0.07);
     box-shadow: none;
-    backdrop-filter: none;
   }
   #gev-omnibar-input {
     font-size: 0.86rem;
@@ -203,7 +201,7 @@ body:not(.cockpit-mode):not(.scene-playback-mode):not(.ui-clean-view):not(
   #gev-omnibar .omnibar-search-icon {
     color: #a9cfda;
   }
-  #gev-omnibar :is(.omnibar-mic, .omnibar-edge) {
+  #gev-omnibar :is(.omnibar-edge) {
     display: none;
   }
   #gev-omnibar .omnibar-results {
@@ -219,8 +217,6 @@ body:not(.cockpit-mode):not(.scene-playback-mode):not(.ui-clean-view):not(
     border-radius: 18px 18px 0 0;
     border: 1px solid rgba(255, 255, 255, 0.1);
     background: rgba(50, 54, 62, 0.86);
-    backdrop-filter: blur(26px) saturate(1.2);
-    -webkit-backdrop-filter: blur(26px) saturate(1.2);
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
   }
   &:is(.omnibar-has-results *, #gev-omnibar.has-results):not(
@@ -296,7 +292,7 @@ body:not(.cockpit-mode):not(.scene-playback-mode):not(.ui-clean-view):not(
   }
   @media (prefers-reduced-motion: no-preference) {
     #command-dock #gev-voice-control[data-assistant-mode='voice'] {
-      animation: omnibar-listening 2.4s ease-in-out infinite;
+      animation: omnibar-listening 2.4s ease-in-out 1;
     }
   }
 }

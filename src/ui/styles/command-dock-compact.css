@@ -124,7 +124,7 @@
   #gev-voice-control[data-status='executing']
   .gev-voice-visualizer
   span {
-  animation: gev-voice-bar 680ms ease-in-out infinite alternate;
+  animation: gev-voice-bar 680ms ease-in-out 1 alternate;
   animation-delay: calc(var(--bar) * -45ms);
 }
 

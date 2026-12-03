@@ -54,7 +54,6 @@ import { useSpaceMissionsStore } from './stores/spaceMissions.js';
 import { useLayerCountsStore } from './stores/layerCounts.js';
 import { createLayerCounts } from './layerCounts.js';
 import { getConfiguredLayerCounts } from '../services/application.js';
-import { useVoiceStore } from './stores/voice.js';
 import { installEntityContext } from './entityContextBridge.js';
 import { bindRenderer } from '../render/rendererOf.js';
 import { fakeInput } from '../input/testDoubles.mjs';
@@ -273,7 +272,6 @@ function fixture(
   const flown = [];
   const picked = [];
   const letGone = [];
-  const asked = [];
   // The data manager's change listeners: a test announces a layer change.
   const layerListeners = new Set();
   const notifyLayers = (change = { type: 'enabled' }) => {
@@ -349,7 +347,6 @@ function fixture(
         typeof manager.layers.get(card.layerId)?.module?.pickById ===
           'function' && Boolean(picked.push(card.key)),
       letGo: (card) => letGone.push(card.key),
-      ask: (card, title) => asked.push({ key: card.key, title }),
     });
     cards.publishInspectorRows(manager.getAll());
   }
@@ -366,7 +363,6 @@ function fixture(
     flown,
     picked,
     letGone,
-    asked,
     close,
     notifyLayers,
     point,
@@ -4337,8 +4333,8 @@ test('turning Radio on brings Inspect forward and keeps the pick; a station pick
   assert.equal($('#context-tab-inspect').getAttribute('aria-selected'), 'true');
 });
 
-test('every card: three buttons at most and an Ask icon; Follow for what moves, Fly to for what does not', async (t) => {
-  const { $, cards, asked } = fixture(t, [
+test('every card: three buttons at most; Follow for what moves, Fly to for what does not', async (t) => {
+  const { $, cards } = fixture(t, [
     flightsOn([flight('test01', 30.3, -97.7)]),
     {
       id: 'earthquakes',
@@ -4359,14 +4355,7 @@ test('every card: three buttons at most and an Ask icon; Follow for what moves, 
   cards.select({ layerId: 'flights', id: 'test01' }, { follow: false });
   await nextTick();
   assert.deepEqual(labels().slice(0, 2), ['navigationFollow', 'keepPin']);
-  assert.match(labels()[2], /^Ask GEV about TEST01$/);
-  assert.equal(labels().length, 3, 'no Fly to, no TR-3B, no long Ask button');
-  $('.entity-card__action--ask-icon').click();
-  assert.deepEqual(
-    asked,
-    [{ key: cards.card.key, title: 'TEST01' }],
-    'the Ask icon opens Chat with this item',
-  );
+  assert.equal(labels().length, 2, 'no Fly to, no TR-3B, no Ask');
   cards.select({ layerId: 'earthquakes', id: 'q1' }, { fly: false });
   await nextTick();
   assert.deepEqual(labels().slice(0, 2), ['my_locationFly to', 'keepPin']);
@@ -4885,16 +4874,15 @@ test('a camera card: Fly to, Pin and Dock in the row; its tools are a Camera set
     $('#entity-card .entity-card__subtitle').textContent,
     /^Austin · 30\.27, -97\.73$/,
   );
-  // Three buttons and the Ask icon; the dock is one of the buttons, not an
-  // icon on the image.
+  // Three buttons; the dock is one of them, not an icon on the image.
   const row = [
     ...document.querySelectorAll(
       '#entity-card .entity-card__action-row button',
     ),
   ];
   assert.deepEqual(
-    row.map((button) => button.textContent.trim() || 'ask'),
-    ['my_locationFly to', 'keepPin', 'picture_in_picture_altDock', 'ask'],
+    row.map((button) => button.textContent.trim()),
+    ['my_locationFly to', 'keepPin', 'picture_in_picture_altDock'],
   );
   assert.equal($('.entity-hero__dock'), null, 'no dock icon on a camera image');
   // The camera's tools are a Camera settings tab beside Inspect, not part of
@@ -13158,33 +13146,6 @@ test('moving the Gulf viewport updates earthquake and vessel rows beyond the rad
   assert.equal(vessels.querySelector('strong').textContent, '0');
   assert.match(vessels.getAttribute('aria-label'), /None in view/);
   assert.equal($('.nearby-lists [data-row-layer="ais-live-vessels"]'), null);
-});
-
-test('sending an attached public event reads its revised display title only while selected', async (t) => {
-  const events = {
-    id: 'earthquakes',
-    name: 'Earthquakes',
-    enabled: true,
-    records: [{ id: 'event-a', place: 'Example Park', ...HERE }],
-  };
-  const { cards, pinia } = fixture(t, [events], { useInspector: true });
-  const voice = useVoiceStore(pinia);
-  let attachment;
-  voice.connect({
-    emit(event, detail) {
-      if (event === 'chat-item') attachment = detail;
-    },
-  });
-  t.after(() => voice.connect(null));
-  cards.select({ layerId: 'earthquakes', id: 'event-a' }, { fly: false });
-  cards.ask();
-  assert.equal(attachment.name, 'Example Park');
-  events.records = [{ ...events.records[0], place: 'Example Park Meadow' }];
-  assert.equal(attachment.resolveLocation().name, 'Example Park Meadow');
-  events.records = [{ ...events.records[0], place: 'event-a' }];
-  assert.equal(attachment.resolveLocation().name, undefined);
-  cards.clear();
-  assert.equal(attachment.resolveLocation(), null);
 });
 
 test('the globe shows the loaded flight count while the regional fallback is active', async (t) => {

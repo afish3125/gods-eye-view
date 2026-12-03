@@ -161,7 +161,7 @@ test('a lookup still running when the item comes back is dropped', async (t) => 
   assert.deepEqual(shell.flown, [], 'the camera stays');
 });
 
-test('Fly to and Ask read the open camera’s current calibrated mount by id', (t) => {
+test('Fly to reads the open camera’s current calibrated mount by id', (t) => {
   const store = useEntityCardStore(createPinia());
   t.after(() => store.clear());
   const mount = { name: 'Camera A', latitude: 49, longitude: -123 };
@@ -177,7 +177,6 @@ test('Fly to and Ask read the open camera’s current calibrated mount by id', (
       getAll: () => [],
     }),
     flyTo: (card) => actions.push([card.identity.id, card.lat, card.lon]),
-    ask: (card) => actions.push([card.identity.id, card.lat, card.lon]),
   });
   assert.ok(
     store.select({
@@ -192,7 +191,7 @@ test('Fly to and Ask read the open camera’s current calibrated mount by id', (
   store.flyTo();
   open = false; // The Omnibar can act on this card after the panel closes.
   mount.longitude = -123.002;
-  store.ask();
+  store.flyTo();
   assert.deepEqual(actions, [
     ['cam-a', 49.001, -123],
     ['cam-a', 49.001, -123.002],

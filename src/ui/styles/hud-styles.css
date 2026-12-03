@@ -94,7 +94,7 @@ body:not(.mobile-shell):not(.cockpit-mode):not(.scene-playback-mode):not(
 
 #intel-hud[data-hud-style][data-recording='on'] #hud-rec-dot,
 body.recording-mode #intel-hud[data-hud-style] #hud-rec-dot {
-  animation: hud-tally-blink 1s steps(1, end) infinite;
+  animation: hud-tally-blink 1s steps(1, end) 1;
 }
 
 #intel-hud[data-hud-style] #hud-timestamp {

@@ -34,8 +34,6 @@
   inset: 0;
 }
 .cockpit-orbital-focusing .cockpit-orbital-lens {
-  backdrop-filter: blur(var(--cockpit-orbital-blur, 0px));
-  -webkit-backdrop-filter: blur(var(--cockpit-orbital-blur, 0px));
 }
 
 .cockpit-orbital-reticle {
@@ -432,8 +430,6 @@
 /* An instant cut: no focus pull and no lock motion. */
 @media (prefers-reduced-motion: reduce) {
   .cockpit-orbital-focusing .cockpit-orbital-lens {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
   .cockpit-orbital-bracket {
     transition: none;

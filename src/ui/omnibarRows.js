@@ -933,7 +933,7 @@ const commandRow = (command, line = '') => ({
   command: command.id,
   // The line named this command exactly (see mayRunOnEnter).
   named: exactCommand(line) === command,
-  kind: command.step.kind === 'mic' ? 'mic' : 'plan',
+  kind: 'plan',
   icon: command.icon,
   steps: [command.step],
   label: t(command.label),
@@ -1504,10 +1504,9 @@ export function createOmnibar({
   }
 
   /**
-   * With nothing typed or selected: "What's here?" and the most used layers
-   * that are off.
+   * With nothing typed or selected: the most used layers that are off.
    */
-  function viewRows(viewPlace) {
+  function viewRows() {
     const off = all()
       .filter((layer) => !layer.enabled && POPULAR_LAYERS.includes(layer.id))
       .sort(
@@ -1523,21 +1522,7 @@ export function createOmnibar({
         label: t('Turn on {layer} here', { layer: layer.shown }),
         hint: t('Layer'),
       }));
-    const where = viewPlace
-      ? [viewPlace.name, viewPlace.state || viewPlace.country]
-          .filter(Boolean)
-          .join(', ')
-      : t('this view');
-    return [
-      {
-        key: 'view-ask',
-        kind: 'view-ask',
-        icon: null,
-        label: t("What's here?"),
-        hint: where,
-      },
-      ...off,
-    ];
+    return off;
   }
 
   /**
@@ -1548,7 +1533,6 @@ export function createOmnibar({
    *   places?: Array<object>,
    *   entities?: (text: string, options: {limit: number}) => Array<object>,
    *   selection?: ?{title: string, layerName: string, canFollow: boolean, canCockpit: boolean},
-   *   viewPlace?: ?{name: string, state?: string, country?: string},
    *   counted?: ?{count: number, what: string, placeName: string, place: object, layer: object},
    *   airport?: ?object,
    * }} context
@@ -1561,7 +1545,7 @@ export function createOmnibar({
     if (!text) {
       const list = context.selection
         ? selectionRows(context.selection)
-        : viewRows(context.viewPlace);
+        : viewRows();
       return { rows: list, defaultIndex: -1 };
     }
     const line = readLine(text);

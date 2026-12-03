@@ -81,16 +81,14 @@ test('the corners are in the document from mount, before IntelHUD presents them'
   t.after(() => app.unmount());
   // The panel layout controllers query these synchronously at registration.
   const root = document.getElementById('intel-hud');
-  assert.equal(root.querySelectorAll('.hud-corner').length, 4);
-  assert.equal(root.querySelectorAll('.hud-edge').length, 2);
+  assert.equal(root.querySelectorAll('.hud-corner').length, 3);
   assert.equal(root.className, '');
   assert.equal(root.hasAttribute('data-variant'), false);
   assert.equal(root.getAttribute('style'), null);
-  assert.equal(document.getElementById('hud-summary').textContent, '');
   assert.equal(root.querySelector('.hud-rec').textContent, '●');
 });
 
-test('the first view renders the corners, edges and bottom bar', async (t) => {
+test('the first view renders three corners: time, position and altitude', async (t) => {
   const { root } = mount(t);
   await nextTick();
   assert.equal(root.className, '');
@@ -98,20 +96,12 @@ test('the first view renders the corners, edges and bottom bar', async (t) => {
   assert.deepEqual(
     [...root.children].map((child) => child.className),
     [
-      'hud-sonar',
-      'hud-corner hud-top-left',
       'hud-corner hud-top-right',
       'hud-corner hud-bottom-left',
       'hud-corner hud-bottom-right',
-      'hud-edge hud-left-edge',
-      'hud-edge hud-right-edge',
-      'hud-bottom-bar',
     ],
   );
   const text = (id) => document.getElementById(id).textContent;
-  assert.equal(text('hud-mode'), 'NORMAL');
-  assert.equal(text('hud-summary'), 'Awaiting telemetry...');
-  assert.equal(text('hud-mgrs'), 'MGRS: ---');
   assert.equal(text('hud-ais-vessel'), 'AIS: --');
   assert.equal(
     root.querySelector('.hud-rec').textContent,
@@ -125,16 +115,14 @@ test('the first view renders the corners, edges and bottom bar', async (t) => {
     document.getElementById('hud-rec-dot').getAttribute('style'),
     null,
   );
-  assert.match(
-    root.querySelector('.hud-system').textContent,
-    /^KH11-\d+ {2}OPS-\d+$/,
-  );
-  assert.deepEqual(
-    [...root.querySelectorAll('.hud-right-edge .hud-readout')].map(
-      (line) => line.textContent,
+  // No classification banner, mission code, sensor lines or brackets.
+  assert.equal(
+    root.querySelector(
+      '.hud-classification, .hud-system, .hud-bracket, .hud-edge',
     ),
-    ['BAND: PAN', 'BITS: 11', 'LVL: 1A'],
+    null,
   );
+  assert.equal(root.textContent.includes('SECRET'), false);
 });
 
 test('visibility, variant, style colors and readouts follow IntelHUD', async (t) => {
@@ -146,7 +134,6 @@ test('visibility, variant, style colors and readouts follow IntelHUD', async (t)
   assert.equal(root.classList.contains('active'), true);
   assert.equal(root.dataset.variant, 'minimal');
   assert.notEqual(root.style.getPropertyValue('--hud-color'), '');
-  assert.equal(document.getElementById('hud-mode').textContent, hud._view.mode);
   assert.match(document.getElementById('hud-alt').textContent, /^ALT: \d+m/);
   hud._present({ recShown: false });
   await nextTick();
@@ -507,9 +494,9 @@ test('a readout keeps its text node and changes its text', async (t) => {
   assertSameNode(stamp.firstChild, stampText, 'the same text node');
   assert.equal(alt.childNodes.length, 1);
   // An empty readout has no text node, as before.
-  hud._present({ summary: '' });
+  hud._present({ alt: '' });
   await nextTick();
-  assert.equal(document.getElementById('hud-summary').childNodes.length, 0);
+  assert.equal(alt.childNodes.length, 0);
 });
 
 test('HUD visual styles normalize, persist and update #intel-hud[data-hud-style]', async (t) => {
@@ -541,31 +528,15 @@ test('HUD visual styles normalize, persist and update #intel-hud[data-hud-style]
   assert.equal(root.dataset.hudStyle, DEFAULT_HUD_STYLE);
 });
 
-test('setIdentity overrides and restores classification, system and accent lines', async (t) => {
+test('setIdentity switches the accent attribute; no banner is drawn', async (t) => {
   const { hud, root } = mount(t);
   await nextTick();
-  const initialClass = root.querySelector('.hud-classification').textContent;
-  const initialSystem = root.querySelector('.hud-system').textContent;
-  hud.setIdentity({
-    classification: 'FRONTIER // RX',
-    system: '@OPERATOR',
-    accent: true,
-  });
+  hud.setIdentity({ classification: 'FRONTIER // RX', accent: true });
   await nextTick();
-  assert.equal(
-    root.querySelector('.hud-classification').textContent,
-    'FRONTIER // RX',
-  );
-  assert.equal(root.querySelector('.hud-system').textContent, '@OPERATOR');
   assert.equal(root.dataset.identityAccent, 'on');
-
+  assert.equal(root.querySelector('.hud-classification'), null);
   hud.setIdentity(null);
   await nextTick();
-  assert.equal(
-    root.querySelector('.hud-classification').textContent,
-    initialClass,
-  );
-  assert.equal(root.querySelector('.hud-system').textContent, initialSystem);
   assert.equal(root.hasAttribute('data-identity-accent'), false);
 });
 
@@ -598,10 +569,7 @@ test('worldClock replay and recording shift the HUD between LIVE, REPLAY and REC
   await nextTick();
   assert.equal(root.dataset.timeState, 'live');
   assert.equal(root.querySelector('.hud-rec-label').textContent, 'REC');
-  assert.match(
-    root.querySelector('.hud-orbital').textContent,
-    /^ORB: \d+ {2}PASS: DESC-\d+$/,
-  );
+  assert.equal(root.querySelector('.hud-orbital').textContent, '');
 
   hud.setRecording(false);
   await nextTick();

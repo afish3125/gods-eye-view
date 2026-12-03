@@ -45,8 +45,6 @@
   max-height: min(720px, calc(100dvh - 48px));
   margin: auto;
   color: var(--text-primary);
-  -webkit-backdrop-filter: blur(22px) saturate(1.3);
-  backdrop-filter: blur(22px) saturate(1.3);
   /* The blur follows the surface's shape. The dialog has no outward popups
      for a clip to hide. */
   clip-path: var(--panel-surface-frame);

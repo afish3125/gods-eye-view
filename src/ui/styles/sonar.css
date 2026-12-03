@@ -62,7 +62,7 @@
   );
   transform-origin: 50% 50%;
   will-change: transform;
-  animation: cyber-sonar-sweep 5.2s linear infinite;
+  animation: cyber-sonar-sweep 5.2s linear 1;
   animation-delay: var(--cyber-sonar-phase-delay, 0ms);
 }
 

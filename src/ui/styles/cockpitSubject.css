@@ -48,7 +48,7 @@
     transparent 26% 48%
   );
   filter: blur(3px);
-  animation: cockpit-veil-streaks 1.4s linear infinite;
+  animation: cockpit-veil-streaks 1.4s linear 1;
 }
 @keyframes cockpit-veil-streaks {
   from {

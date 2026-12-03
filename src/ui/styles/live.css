@@ -58,7 +58,7 @@
 .live-dot.on-air {
   background: #ff3b3b;
   box-shadow: 0 0 6px rgba(255, 59, 59, 0.9);
-  animation: live-blink 1.2s ease-in-out infinite;
+  animation: live-blink 1.2s ease-in-out 1;
 }
 @keyframes live-blink {
   0%,

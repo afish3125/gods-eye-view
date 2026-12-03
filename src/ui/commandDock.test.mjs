@@ -385,7 +385,6 @@ test('omnibar uses loaded records when one viewport point snapshot throws', asyn
       },
     },
   ];
-  const prompts = [];
   const cards = useEntityCardStore(pinia);
   const manager = {
     getAll: () => rows,
@@ -394,7 +393,6 @@ test('omnibar uses loaded records when one viewport point snapshot throws', asyn
   };
   cards.connect({
     dataManager: () => manager,
-    askText: (prompt) => prompts.push(prompt),
   });
   cards.setView({
     center: { lat: 0, lon: 0 },
@@ -407,9 +405,6 @@ test('omnibar uses loaded records when one viewport point snapshot throws', asyn
   assert.equal(chips.length, 2, 'the fallback dam and the in-viewport fire');
   assert.match(chips[0].textContent, /Dam from loaded records/);
   assert.match(chips[1].textContent, /Fire from live snapshot/);
-  $('.omnibar-item--view-ask').click();
-  assert.equal(prompts.length, 1);
-  assert.match(prompts[0], /showing 1 Dams, 1 FIRMS/);
 });
 
 test('choosing a camera result activates its feed as it opens the card', async (t) => {
@@ -754,10 +749,9 @@ function omnibarRows() {
   );
 }
 
-test('an empty field has no default row, so a bare Enter asks nothing', async (t) => {
+test('an empty field has no default row, so a bare Enter does nothing', async (t) => {
   const { type, key, input, voiceEvents, option } = omnibarFixture(t);
   await type('');
-  assert.ok(option('view-ask'), 'the empty field still offers What’s here?');
   assert.equal(input.getAttribute('aria-activedescendant'), null);
   await key('Enter');
   assert.deepEqual(voiceEvents, []);

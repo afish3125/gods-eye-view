@@ -21,8 +21,7 @@
 // more:
 //   - sound (the Radio layer and radio steps), clearing the map, closing
 //     panels and the cockpit need (a) or (b);
-//   - the microphone, sharing the view, resetting it and the globe view
-//     need (b);
+//   - sharing the view, resetting it and the globe view need (b);
 //   - a layer row runs only when the line names that layer before any
 //     other (the row's `best`): "show flights" with Flights already on
 //     offers Flights, never Military Flights.
@@ -125,11 +124,9 @@ export function mayRunOnEnter(item, text, parsed, context) {
       return !item.loose;
     case 'count-show':
     case 'found':
-    case 'view-ask':
     case 'sel-fly':
     case 'sel-follow':
     case 'sel-cockpit':
-    case 'sel-ask':
     case 'sel-close':
       return true;
     case 'ask':
@@ -139,8 +136,6 @@ export function mayRunOnEnter(item, text, parsed, context) {
         Boolean(item.best) &&
         (!SOUND_LAYERS.has(item.id) || !item.enabled || verb || context.named)
       );
-    case 'mic':
-      return Boolean(item.named);
     case 'open-draw':
       return verb;
     case 'plan':

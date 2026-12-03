@@ -27,7 +27,6 @@ import { useDockedStore } from './stores/docked.js';
 import { usePanelChromeStore } from './stores/panelChrome.js';
 import { useSceneStore } from './stores/scenes.js';
 import { useSpaceMissionsStore } from './stores/spaceMissions.js';
-import { useVoiceStore } from './stores/voice.js';
 import {
   STREET_LEVEL_PHOTO_EVENT,
   STREET_LEVEL_PHOTO_REQUEST_EVENT,
@@ -1467,104 +1466,6 @@ test('opening a far piece of a multi-piece cable from Nearby flies to that piece
   const landed = toLonLatH(flown[0].center);
   assert.ok(Math.abs(landed.lat - far.lat) < 1e-6, `lat ${landed.lat}`);
   assert.ok(Math.abs(landed.lon - far.lon) < 1e-6, `lon ${landed.lon}`);
-});
-
-test('Ask withholds a pinned wildlife location when its source or exact observation is gone', (t) => {
-  const nowMs = Date.UTC(2026, 10, 24, 12);
-  const [sighting, replacement] = normalizeInatObservations(
-    [
-      {
-        id: 1,
-        geojson: { coordinates: [-97.743, 30.271] },
-        observed_on: '2026-11-24',
-        quality_grade: 'research',
-        taxon: {
-          name: 'Ardea herodias',
-          preferred_common_name: 'Great Blue Heron',
-        },
-      },
-      {
-        id: 2,
-        geojson: { coordinates: [-96.8, 31.1] },
-        observed_on: '2026-11-24',
-        quality_grade: 'research',
-        taxon: {
-          name: 'Ardea herodias',
-          preferred_common_name: 'Great Blue Heron',
-        },
-      },
-    ],
-    { nowMs },
-  );
-  const state = {
-    enabled: true,
-    rows: new Map([[sighting.stableId, sighting]]),
-  };
-  const { methods } = createWildlifeControls({
-    state,
-    services: { now: () => nowMs },
-    parts: {},
-  });
-  const id = 'wildlife-sightings';
-  const layer = { id, enabled: true, module: methods };
-  const manager = {
-    layers: new Map([[id, layer]]),
-    getAll: () => [layer],
-    isEnabled: (layerId) => layerId === id && state.enabled,
-  };
-  const viewer = { scene: {} };
-  const input = fakeInput(viewer);
-  const pinia = createPinia();
-  const disconnect = installEntityContext({
-    viewer,
-    pinia,
-    getDataManager: () => manager,
-  });
-  const store = useEntityCardStore(pinia);
-  const voice = useVoiceStore(pinia);
-  t.after(() => {
-    voice.connect(null);
-    store.clear();
-    disconnect();
-    input.destroy();
-  });
-  let attachment;
-  voice.connect({
-    emit(event, detail) {
-      if (event === 'chat-item') attachment = detail;
-    },
-  });
-  const [group] = store.nearbyLayers(30.271, -97.743, { radiusKm: 25 });
-  const pin = group.items[0].identity;
-  assert.equal(pin.id, sighting.stableId);
-  const saved = { ...pin };
-  delete saved.record;
-  assert.ok(store.open(saved, { fromPin: true }));
-  store.ask();
-  assert.ok(attachment.resolveLocation());
-  state.enabled = false;
-  layer.enabled = false;
-  assert.equal(attachment.resolveLocation(), null);
-  assert.equal(store.card.key, attachment.key);
-
-  store.clear();
-  state.enabled = true;
-  layer.enabled = true;
-  state.rows = new Map([[replacement.stableId, replacement]]);
-  assert.ok(store.open(saved, { fromPin: true }));
-  store.ask();
-  assert.equal(
-    attachment.resolveLocation(),
-    null,
-    'never send coordinates from the same-named observation',
-  );
-  assert.equal(store.card.identity.id, sighting.stableId);
-  assert.equal(store.locationWithheld, true);
-
-  state.rows.set(sighting.stableId, sighting);
-  store.ask();
-  assert.deepEqual(attachment.resolveLocation(), { lat: 30.271, lon: -97.743 });
-  assert.equal(store.card.identity.id, sighting.stableId);
 });
 
 test('Nearby rows give the navigation owner the wildlife cell and locator pin frames', async (t) => {

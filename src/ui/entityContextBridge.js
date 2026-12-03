@@ -50,7 +50,6 @@ import {
   isContextRailCovered,
   isContextSurfaceVisible,
 } from './mobileSheets.js';
-import { useVoiceStore } from './stores/voice.js';
 import { createViewWeather } from './viewWeather.js';
 
 /** Camera distance (m) that frames an item of each kind. */
@@ -79,7 +78,7 @@ const FOLLOWABLE = new Set([
 /**
  * Connects the Context panel's entity card to the globe: a click on anything a
  * layer can identify opens its card, and the card's actions fly to it, follow
- * it or ask GEV about it. Layers keep their own click behaviour; this listens
+ * it. Layers keep their own click behaviour; this listens
  * alongside them.
  * @param {object} options
  * @param {object} options.viewer Cesium viewer.
@@ -118,7 +117,6 @@ export function installEntityContext({
 }) {
   const store = useEntityCardStore(pinia);
   const omnibar = useOmnibarStore(pinia);
-  const voice = useVoiceStore(pinia);
   const docked = useDockedStore(pinia);
   const cockpitStore = useCockpitStore(pinia);
   const chrome = usePanelChromeStore(pinia);
@@ -398,61 +396,6 @@ export function installEntityContext({
     }
   }
 
-  function askText(prompt) {
-    voice.controls?.emit('chat-restore');
-    voice.controls?.emit('chat-prompt', prompt);
-    voice.controls?.emit('chat-submit');
-  }
-
-  // The card's Ask icon opens the Chat with the item already attached; the
-  // person writes the question.
-  function ask(card, title = card.title) {
-    voice.controls?.emit('chat-restore');
-    voice.controls?.emit('chat-item', {
-      key: card.key,
-      name: title,
-      itemKind: card.kind,
-      layer: card.layerName,
-      resolveLocation: () => {
-        store.refresh({ forAction: true });
-        const current = store.card;
-        if (current?.key !== card.key || store.locationWithheld) return null;
-        if (
-          current.layerId === 'wildlife-sightings' &&
-          getDataManager()?.isEnabled?.(current.layerId) !== true
-        )
-          return null;
-        if (!Number.isFinite(current.lat) || !Number.isFinite(current.lon))
-          return null;
-        const rounded = current.source === 'Acartia';
-        const digits = rounded ? 2 : 3;
-        const publicEventTitle =
-          current.layerId === 'earthquakes' &&
-          current.basis === 'record' &&
-          !current.titleWords &&
-          current.title !== String(current.identity?.id) &&
-          current.title !== current.key
-            ? current.title
-            : null;
-        const coordinates = {
-          lat: Number(current.lat.toFixed(digits)),
-          lon: Number(current.lon.toFixed(digits)),
-          ...(rounded && { roundedToDegrees: ACARTIA_PRECISION_DEG }),
-        };
-        return current.obscured
-          ? {
-              approximateCellCenter: {
-                ...coordinates,
-                cellSizeDegrees: OBSCURED_CELL_DEG,
-              },
-            }
-          : publicEventTitle
-            ? { ...coordinates, name: publicEventTitle }
-            : coordinates;
-      },
-    });
-  }
-
   // A pinned view: back to the camera as it was, its position and its
   // heading, pitch and roll.
   function flyToPose(pose) {
@@ -717,8 +660,6 @@ export function installEntityContext({
     spotWeather,
     // The renderer's card previews, when it has them.
     previews: () => applicationHooksOf(rendererOf(viewer)).cardPreviews ?? null,
-    ask,
-    askText,
     cockpit,
     canCockpit: (card) =>
       !store.layerOff(card?.layerId) &&

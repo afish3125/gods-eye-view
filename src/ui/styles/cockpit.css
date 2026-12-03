@@ -366,7 +366,7 @@ body.cockpit-mode:is(
   font-variation-settings:
     'FILL' 1,
     'wght' 600;
-  animation: cockpit-altitude-pointer 1.8s ease-in-out infinite;
+  animation: cockpit-altitude-pointer 1.8s ease-in-out 1;
 }
 @keyframes cockpit-altitude-pointer {
   50% {
@@ -1265,8 +1265,6 @@ body.cockpit-mode #view-switcher button {
   box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
   max-height: var(
     --cockpit-utility-expanded-max-height,
     var(--cockpit-utility-max-height, min(44vh, 430px))
@@ -1304,8 +1302,6 @@ body.cockpit-mode #view-switcher button {
   box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.42),
     inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
   color: var(--text-dim);
   font: 8px/1.1 var(--font-mono);
   letter-spacing: 1.4px;
@@ -1325,8 +1321,6 @@ body.cockpit-mode #view-switcher button {
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 .cockpit-utility-control.is-expanded .cockpit-utility-launcher {
   width: 100%;
@@ -1461,7 +1455,7 @@ html:not([lang='en']) .cockpit-signal-kicker {
   border-radius: 50%;
   background: var(--cockpit-accent);
   box-shadow: 0 0 7px var(--cockpit-accent);
-  animation: cockpit-live 1.6s ease-in-out infinite;
+  animation: cockpit-live 1.6s ease-in-out 1;
 }
 .cockpit-brief-actions {
   align-items: center;

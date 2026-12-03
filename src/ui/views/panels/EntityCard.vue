@@ -707,10 +707,6 @@ watch(
               <UiButton v-if="cameraDockKey" class="entity-card__action entity-card__action--dock" :pressed="cameraDocked" pressed-class="entity-card__action--on" :title="t('Dock this view bottom right')" @click="toggleCameraDock">
                 <UiIcon name="picture_in_picture_alt" :size="null" />{{ cameraDocked ? t('Docked') : t('Dock') }}
               </UiButton>
-              <!-- The chat bubble is no Material symbol the page loads, so it stays drawn. -->
-              <UiButton class="entity-card__action entity-card__action--ask-icon" :label="t('Ask GEV about {name}', { name: shownTitle })" @click="store.ask(shownTitle)">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>
-              </UiButton>
             </div>
           </div>
           <p class="entity-card__fly-note" role="status">{{ flyNote ? t(flyNote) : '' }}</p>

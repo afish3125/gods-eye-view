@@ -429,14 +429,10 @@ export class IntelHUD {
       else this._unseen.settle = true;
     };
 
-    // Session-consistent pseudorandom identifiers (generated once at construction)
-    this._missionId = `KH11-${4000 + Math.floor(Math.random() * 200)}`;
-    this._sensorId = `OPS-${4100 + Math.floor(Math.random() * 100)}`;
-    this._orbitNum = 47000 + Math.floor(Math.random() * 1000);
-    this._passNum = 100 + Math.floor(Math.random() * 200);
-    this._defaultClassification = 'TOP SECRET // SI-TK // NOFORN';
-    this._defaultSystem = `${this._missionId}  ${this._sensorId}`;
-    this._defaultOrbital = `ORB: ${this._orbitNum}  PASS: DESC-${this._passNum}`;
+    // No invented classification, mission or orbit text: a host supplies a
+    // banner through `identity`, otherwise there is none.
+    this._defaultClassification = '';
+    this._defaultSystem = '';
 
     this._initView();
     this._clockUnsubscribe = worldClock.subscribe(() => this._syncTimeState());
@@ -523,7 +519,7 @@ export class IntelHUD {
       rec = t('REPLAY');
     }
     const orbital = isLive
-      ? this._defaultOrbital
+      ? ''
       : formatReplayOffset((clockState?.now ?? hudTime()) - Date.now());
     return {
       timeState,
