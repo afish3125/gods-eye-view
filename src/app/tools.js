@@ -42,6 +42,7 @@ import {
 import { KEYHOLE_OUTER_RADIUS } from '../celestialRing.js';
 import { installGlobeInViewRecovery } from './globeInViewRecovery.js';
 import { installLayerReleaseTrim } from '../sceneCommandRelease.js';
+import { startPerfOverlay } from './perfOverlay.js';
 import {
   getRenderGovernorDiagnostics,
   governorRequestRender,
@@ -438,6 +439,7 @@ export function createApplicationTools({
     Object.getOwnPropertyDescriptors(scene.qaHandles ?? {}),
   );
   const debug = window.__godsEyeView;
+  defer(startPerfOverlay(renderer));
   defer(() => {
     if (window.__godsEyeView === debug) delete window.__godsEyeView;
   });
