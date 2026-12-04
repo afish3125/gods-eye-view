@@ -1245,6 +1245,46 @@ test('genuine chrome changes still invalidate: add, remove, and own-attribute fl
   env.cleanup();
 });
 
+test('an attribute rewritten to the value it had never invalidates; a real change still does', () => {
+  const env = installMockEnvironment({
+    occluders: [
+      {
+        id: 'pp-toggles',
+        rect: { left: 300, top: 40, width: 60, height: 200 },
+      },
+    ],
+  });
+  initWorldOverlay(env.viewer);
+  setOverlayEntries('rewrites', [selectedEntry('live-entry')]);
+  env.postRender.raise();
+  const observer = env.mutationObservers[0];
+  const target = env.document.getElementById('pp-toggles');
+  const record = (oldValue, now) => ({
+    type: 'attributes',
+    attributeName: 'class',
+    oldValue,
+    target: {
+      matches: target.matches?.bind(target),
+      getAttribute: () => now,
+    },
+  });
+  const renders = env.viewer.scene.requestRenderCount;
+  for (let pass = 0; pass < 25; pass++)
+    observer.callback([record('ui-scroll', 'ui-scroll')]);
+  assert.equal(
+    env.viewer.scene.requestRenderCount,
+    renders,
+    'the layout code rewriting class="ui-scroll" must not request renders',
+  );
+  observer.callback([record('ui-scroll', 'ui-scroll collapsed')]);
+  assert.equal(
+    env.viewer.scene.requestRenderCount,
+    renders + 1,
+    'a changed value still invalidates',
+  );
+  env.cleanup();
+});
+
 test('chrome observers scope: body is childList discovery; occluder attributes are element-only', () => {
   const env = installMockEnvironment({
     occluders: [

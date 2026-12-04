@@ -1865,7 +1865,25 @@ function markOccludersDirty() {
 const OCCLUDER_ATTRIBUTE_OBSERVATION = Object.freeze({
   attributes: true,
   attributeFilter: Object.freeze(['class', 'style', 'hidden']),
+  // To tell a rewrite of the same value from a change (below).
+  attributeOldValue: true,
 });
+
+/**
+ * An attribute record whose value is what it was: the layout code rewrites
+ * `data-layout-mode`, and `classList.remove` of an absent class sets `class`
+ * again, on every pass, and each such write is delivered as a record. Counting
+ * them as changes made layout → mutation → render → layout a loop that held a
+ * parked globe at the frame cap (patch 6). Records without `oldValue` are
+ * judged changed.
+ */
+function attributeRewrittenUnchanged(record) {
+  return (
+    record.type === 'attributes' &&
+    record.oldValue !== undefined &&
+    record.oldValue === record.target?.getAttribute?.(record.attributeName)
+  );
+}
 
 /**
  * True when a node either IS inventory chrome or CONTAINS some. Judged against
@@ -1916,7 +1934,7 @@ function handleChromeMutations(records) {
   }
   for (let i = 0; i < records.length; i++) {
     const record = records[i];
-    if (!record) continue;
+    if (!record || attributeRewrittenUnchanged(record)) continue;
     if (
       record.type !== 'childList' ||
       childListTouchesChrome(record.addedNodes) ||
