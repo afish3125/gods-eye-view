@@ -64,7 +64,8 @@
     "MMSI {id}",
     "SQK {code}",
     "V/S",
-    "{layers} +{count}"
+    "{layers} +{count}",
+    "Settings"
   ],
   "de": [
     "1090 MHz",
@@ -326,7 +327,8 @@
     "smart layers|Live",
     "{layers} +{count}",
     "Search places, layers and things on the map",
-    "Search places, layers, flights…"
+    "Search places, layers, flights…",
+    "Settings"
   ],
   "es": [
     "1 min/s",
@@ -542,7 +544,8 @@
     "{layers} +{count}",
     "view band|CONTINENTAL",
     "Search places, layers and things on the map",
-    "Search places, layers, flights…"
+    "Search places, layers, flights…",
+    "Settings"
   ],
   "fr": [
     "1 min/s",
@@ -825,7 +828,8 @@
     "{layers} +{count}",
     "view band|GLOBE",
     "Search places, layers and things on the map",
-    "Search places, layers, flights…"
+    "Search places, layers, flights…",
+    "Settings"
   ],
   "it": [
     "1 min/s",
@@ -1080,7 +1084,8 @@
     "smart layers|Live",
     "{layers} +{count}",
     "Search places, layers and things on the map",
-    "Search places, layers, flights…"
+    "Search places, layers, flights…",
+    "Settings"
   ],
   "ja": [
     "1090 MHz",
@@ -1179,7 +1184,8 @@
     "{value} M",
     "{layers} +{count}",
     "Search places, layers and things on the map",
-    "Search places, layers, flights…"
+    "Search places, layers, flights…",
+    "Settings"
   ],
   "pt": [
     "1 min/s",
@@ -1397,7 +1403,8 @@
     "{layers} +{count}",
     "view band|CONTINENTAL",
     "Search places, layers and things on the map",
-    "Search places, layers, flights…"
+    "Search places, layers, flights…",
+    "Settings"
   ],
   "ru": [
     "1900–1945",
@@ -1454,7 +1461,8 @@
     "V/S",
     "{layers} +{count}",
     "Search places, layers and things on the map",
-    "Search places, layers, flights…"
+    "Search places, layers, flights…",
+    "Settings"
   ],
   "sv": [
     "STATION",
@@ -1665,7 +1673,8 @@
     "smart layers|Live",
     "{layers} +{count}",
     "Search places, layers and things on the map",
-    "Search places, layers, flights…"
+    "Search places, layers, flights…",
+    "Settings"
   ],
   "uk": [
     "1900–1945",
@@ -1716,7 +1725,8 @@
     "V/S",
     "{layers} +{count}",
     "Search places, layers and things on the map",
-    "Search places, layers, flights…"
+    "Search places, layers, flights…",
+    "Settings"
   ],
   "zh-CN": [
     "1090 MHz",
@@ -1812,7 +1822,8 @@
     "V/S",
     "{layers} +{count}",
     "Search places, layers and things on the map",
-    "Search places, layers, flights…"
+    "Search places, layers, flights…",
+    "Settings"
   ],
   "zh-Hant": [
     "1090 MHz",
@@ -1908,7 +1919,8 @@
     "V/S",
     "{layers} +{count}",
     "Search places, layers and things on the map",
-    "Search places, layers, flights…"
+    "Search places, layers, flights…",
+    "Settings"
   ],
   "he": [
     "{speed} kn",
@@ -2031,6 +2043,7 @@
     "MMSI {id}",
     "SQK {code}",
     "V/S",
-    "{layers} +{count}"
+    "{layers} +{count}",
+    "Settings"
   ]
 }

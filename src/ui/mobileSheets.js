@@ -2,8 +2,8 @@ export const MOBILE_SHELL_CLASS = 'mobile-shell';
 export const MOBILE_SHEET_ATTR = 'data-mobile-sheet';
 
 /**
- * Panels each sheet expands. A sheet also shows its rail's other panels
- * collapsed (Scenes under Layers), per styles/mobile-shell.css.
+ * Panels each sheet expands. Settings (`more`) also shows Utilities and
+ * Authoring collapsed, per styles/mobile-shell.css.
  */
 export const MOBILE_SHEET_PANELS = Object.freeze({
   layers: Object.freeze(['data-panel']),
@@ -18,8 +18,9 @@ export const MOBILE_SHEET_PANELS = Object.freeze({
  * @returns {string|null} The sheet that presents `panelId`.
  */
 export function sheetForPanelId(panelId) {
-  // The Layers sheet also contains Utilities and preserves its disclosure.
-  if (panelId === 'utilities-panel') return 'layers';
+  // The Settings sheet (`more`) holds Utilities and Authoring as collapsed
+  // panels and preserves their disclosure.
+  if (panelId === 'utilities-panel' || panelId === 'scene-panel') return 'more';
   for (const [sheet, ids] of Object.entries(MOBILE_SHEET_PANELS)) {
     if (ids.includes(panelId)) return sheet;
   }

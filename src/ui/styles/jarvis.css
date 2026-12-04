@@ -149,3 +149,11 @@ body.mobile-shell #intel-hud .hud-bottom-left {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Quiet: no loading / syncing chips over the actions (they were the split-flap
+   "LOADING LIVE DATA" ticker); the layer rows show their own state. */
+#global-loading-status,
+#traffic-sync-chip,
+#cctv-sync-chip {
+  display: none !important;
+}

@@ -167,10 +167,10 @@ body.mobile-shell #right-context-rail > * {
 /* Rail-scoped ids so a rail's own hiding rules (for example the Tactical HUD
    hiding collapsed siblings) never take a panel out of an open sheet. */
 body.mobile-shell[data-mobile-sheet='layers'] #left-panel-stack > #data-panel,
-body.mobile-shell[data-mobile-sheet='layers']
+body.mobile-shell[data-mobile-sheet='more']
   #left-panel-stack
   > #utilities-panel,
-body.mobile-shell[data-mobile-sheet='layers'] #left-panel-stack > #scene-panel,
+body.mobile-shell[data-mobile-sheet='more'] #left-panel-stack > #scene-panel,
 body.mobile-shell[data-mobile-sheet='context']
   #right-context-rail
   > #global-context-panel,

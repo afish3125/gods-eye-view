@@ -129,7 +129,7 @@ test('the phone tab bar joins the end of the page while the shell publishes', as
       (tab) =>
         `${tab.dataset.mobileSheet}:${tab.querySelector('.mobile-tab-icon').textContent}:${tab.querySelector('.mobile-tab-label').textContent}`,
     ),
-    ['layers:layers:Layers', 'context:radar:Context', 'more:more_horiz:More'],
+    ['layers:layers:Layers', 'context:radar:Context', 'more:settings:Settings'],
   );
   assert.deepEqual(
     tabs.map((tab) => tab.getAttribute('aria-expanded')),

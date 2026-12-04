@@ -380,9 +380,9 @@ test('stock search and voice use the mounted list Finder', async (t) => {
   assert.equal(finder.inputs().query, 'flights');
 });
 
-test('asking for Directions from Context reveals its row in the phone Layers sheet', async (t) => {
+test('asking for Directions from Context reveals its row in the phone Settings sheet', async (t) => {
   const pinia = createPinia();
-  const { layers, panel } = fixture(t, pinia);
+  const { layers } = fixture(t, pinia);
   t.mock.method(globalThis, 'matchMedia', () => ({ matches: true }));
   const chrome = usePanelChromeStore(pinia);
   const owner = chrome.connect({});
@@ -395,8 +395,7 @@ test('asking for Directions from Context reveals its row in the phone Layers she
   );
   const utilities = row.closest('[data-panel-id]');
 
-  phone.setSheet('layers');
-  assert.equal(panel.classList.contains('collapsed'), false);
+  phone.setSheet('more');
   assert.equal(utilities.classList.contains('collapsed'), true);
   phone.setSheet('context');
 
@@ -419,7 +418,7 @@ test('asking for Directions from Context reveals its row in the phone Layers she
   const result = await runner('show_data_layers_menu', {
     layerId: 'directions',
   });
-  assert.equal(phone.getSheet(), 'layers');
+  assert.equal(phone.getSheet(), 'more');
   assert.equal(utilities.classList.contains('collapsed'), false);
   assert.equal(row.matches('.gev-voice-focus:not(.is-filtered)'), true);
   assert.equal(result.focusedLayer?.id, 'directions');

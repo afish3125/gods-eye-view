@@ -211,7 +211,9 @@ export function createApplicationTools({
   const storiesStore = useStoriesStore(applicationPinia());
   const stories = bootStories({
     // Inline in a host page, the URL and history are the host's.
-    available: !isEmbeddedInline(),
+    // Not offered in Jarvis (patch 5): the Stories entry, pop-up and tools
+    // stay off; the code is dead until it is deleted.
+    available: false,
     viewer,
     director: sceneDirector,
     store: storiesStore,

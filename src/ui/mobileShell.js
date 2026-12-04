@@ -43,7 +43,7 @@ export const MOBILE_TABS = Object.freeze([
   // Cameras and street-level photos have no tab of their own: their cards
   // open in Context, and their filters are on their Data Layers rows.
   Object.freeze({ sheet: 'context', label: msg('Context'), icon: 'radar' }),
-  Object.freeze({ sheet: 'more', label: msg('More'), icon: 'more_horiz' }),
+  Object.freeze({ sheet: 'more', label: msg('Settings'), icon: 'settings' }),
 ]);
 
 /**
