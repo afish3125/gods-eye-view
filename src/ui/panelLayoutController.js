@@ -1,6 +1,6 @@
 /** Own rail measurement and layout scheduling. */
 import { layoutLeftPanelRail, layoutRightPanelRail } from './panelRails.js';
-import { isPanelRailMutation } from './panelRailCatalog.js';
+import { isPanelRailMutation, isUnchangedRewrite } from './panelRailCatalog.js';
 import { flushDisplayedPanelContent } from './rail/panelContent.js';
 const COCKPIT_LAYOUT_SETTLE_MS = 240;
 /** The fixed UI regions either accordion's lane can meet. */
@@ -164,7 +164,8 @@ export class PanelLayoutController {
     }
 
     if (typeof MutationObserver !== 'undefined') {
-      this._rightStackMutationObserver = new MutationObserver((records) => {
+      this._rightStackMutationObserver = new MutationObserver((all) => {
+        const records = all.filter((record) => !isUnchangedRewrite(record));
         if (records.every(isPanelRailMutation)) return;
         this._scheduleRightPanelLayout({
           reconsiderAutoCollapse: records.some(
@@ -179,6 +180,7 @@ export class PanelLayoutController {
         childList: true,
         characterData: true,
         attributes: true,
+        attributeOldValue: true,
         attributeFilter: [
           'class',
           'hidden',
@@ -227,6 +229,7 @@ export class PanelLayoutController {
         this._rightStackMutationObserver.observe(hud, {
           subtree: true,
           attributes: true,
+          attributeOldValue: true,
           attributeFilter: ['class', 'hidden', 'data-variant'],
         });
       }
@@ -314,7 +317,8 @@ export class PanelLayoutController {
     }
 
     if (typeof MutationObserver !== 'undefined') {
-      this._leftStackMutationObserver = new MutationObserver((records) => {
+      this._leftStackMutationObserver = new MutationObserver((all) => {
+        const records = all.filter((record) => !isUnchangedRewrite(record));
         if (records.every(isPanelRailMutation)) return;
         this._scheduleLeftPanelLayout();
       });
@@ -323,12 +327,14 @@ export class PanelLayoutController {
         childList: true,
         characterData: true,
         attributes: true,
+        attributeOldValue: true,
         attributeFilter: ['class'],
       });
       const hud = document.getElementById('intel-hud');
       if (hud) {
         this._leftStackMutationObserver.observe(hud, {
           attributes: true,
+          attributeOldValue: true,
           attributeFilter: ['class', 'data-variant'],
         });
       }
