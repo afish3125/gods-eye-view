@@ -65,7 +65,8 @@
     "SQK {code}",
     "V/S",
     "{layers} +{count}",
-    "Settings"
+    "Settings",
+    "Ask Jarvis about this view"
   ],
   "de": [
     "1090 MHz",
@@ -328,7 +329,8 @@
     "{layers} +{count}",
     "Search places, layers and things on the map",
     "Search places, layers, flights…",
-    "Settings"
+    "Settings",
+    "Ask Jarvis about this view"
   ],
   "es": [
     "1 min/s",
@@ -545,7 +547,8 @@
     "view band|CONTINENTAL",
     "Search places, layers and things on the map",
     "Search places, layers, flights…",
-    "Settings"
+    "Settings",
+    "Ask Jarvis about this view"
   ],
   "fr": [
     "1 min/s",
@@ -829,7 +832,8 @@
     "view band|GLOBE",
     "Search places, layers and things on the map",
     "Search places, layers, flights…",
-    "Settings"
+    "Settings",
+    "Ask Jarvis about this view"
   ],
   "it": [
     "1 min/s",
@@ -1085,7 +1089,8 @@
     "{layers} +{count}",
     "Search places, layers and things on the map",
     "Search places, layers, flights…",
-    "Settings"
+    "Settings",
+    "Ask Jarvis about this view"
   ],
   "ja": [
     "1090 MHz",
@@ -1185,7 +1190,8 @@
     "{layers} +{count}",
     "Search places, layers and things on the map",
     "Search places, layers, flights…",
-    "Settings"
+    "Settings",
+    "Ask Jarvis about this view"
   ],
   "pt": [
     "1 min/s",
@@ -1404,7 +1410,8 @@
     "view band|CONTINENTAL",
     "Search places, layers and things on the map",
     "Search places, layers, flights…",
-    "Settings"
+    "Settings",
+    "Ask Jarvis about this view"
   ],
   "ru": [
     "1900–1945",
@@ -1462,7 +1469,8 @@
     "{layers} +{count}",
     "Search places, layers and things on the map",
     "Search places, layers, flights…",
-    "Settings"
+    "Settings",
+    "Ask Jarvis about this view"
   ],
   "sv": [
     "STATION",
@@ -1674,7 +1682,8 @@
     "{layers} +{count}",
     "Search places, layers and things on the map",
     "Search places, layers, flights…",
-    "Settings"
+    "Settings",
+    "Ask Jarvis about this view"
   ],
   "uk": [
     "1900–1945",
@@ -1726,7 +1735,8 @@
     "{layers} +{count}",
     "Search places, layers and things on the map",
     "Search places, layers, flights…",
-    "Settings"
+    "Settings",
+    "Ask Jarvis about this view"
   ],
   "zh-CN": [
     "1090 MHz",
@@ -1823,7 +1833,8 @@
     "{layers} +{count}",
     "Search places, layers and things on the map",
     "Search places, layers, flights…",
-    "Settings"
+    "Settings",
+    "Ask Jarvis about this view"
   ],
   "zh-Hant": [
     "1090 MHz",
@@ -1920,7 +1931,8 @@
     "{layers} +{count}",
     "Search places, layers and things on the map",
     "Search places, layers, flights…",
-    "Settings"
+    "Settings",
+    "Ask Jarvis about this view"
   ],
   "he": [
     "{speed} kn",
@@ -2044,6 +2056,7 @@
     "SQK {code}",
     "V/S",
     "{layers} +{count}",
-    "Settings"
+    "Settings",
+    "Ask Jarvis about this view"
   ]
 }

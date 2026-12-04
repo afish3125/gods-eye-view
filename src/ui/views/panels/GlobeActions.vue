@@ -3,6 +3,12 @@ import { storeToRefs } from 'pinia';
 import { computed } from 'vue';
 import { t } from '../../../i18n/index.js';
 import { useGlobeActionsStore } from '../../stores/globeActions.js';
+import { useEntityCardStore } from '../../stores/entityCard.js';
+import {
+  askAboutViewText,
+  askJarvisUrl,
+  viewFromHash,
+} from '../../../app/askJarvis.js';
 import GlobeCompass from './GlobeCompass.vue';
 import UiButton from '../../kit/UiButton.vue';
 import UiIcon from '../../kit/UiIcon.vue';
@@ -16,6 +22,19 @@ const globe = useGlobeActionsStore();
 const { clearBusy, resetBusy, camera } = storeToRefs(globe);
 const { act } = globe;
 const tilted = computed(() => Boolean(camera.value?.tilted));
+// Jarvis is the chat at this origin's root: open it with the view as a question in
+// the box (typed there, never sent by itself).
+const entityCard = useEntityCardStore();
+function askJarvis() {
+  let groups = [];
+  try {
+    groups = entityCard.inView({ viewport: true });
+  } catch {
+    // The layers could not be read: the question goes without them.
+  }
+  const text = askAboutViewText(viewFromHash(), groups);
+  if (text) globalThis.location.assign(askJarvisUrl(text));
+}
 </script>
 
 <template>
@@ -32,6 +51,9 @@ const tilted = computed(() => Boolean(camera.value?.tilted));
   <GlobeCompass @click="act('northUp')" />
   <UiButton id="reset-globe-view" :aria-label="resetBusy ? t('Resetting to full globe view') : t('Reset to full globe view')" :title="t('Reset camera and return to full globe view')" @click="act('reset')">
     <UiIcon name="public" :size="null" />
+  </UiButton>
+  <UiButton id="ask-jarvis" :aria-label="t('Ask Jarvis about this view')" :title="t('Ask Jarvis about this view')" @click="askJarvis">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>
   </UiButton>
 </nav>
 </template>
