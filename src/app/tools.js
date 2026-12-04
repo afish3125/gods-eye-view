@@ -34,6 +34,7 @@ import { useDataLibraryStore } from '../ui/stores/dataLibrary.js';
 import { localGeoJsonServices } from './localGeojsonServices.js';
 import { initGevActions } from '../voice/gevRunner.js';
 import { installViews, isEmbeddedInline } from './embed.js';
+import { startJarvisRelay } from './jarvisRelay.js';
 import {
   installScopeMask,
   destroyScopeMask,
@@ -479,6 +480,9 @@ export function createApplicationTools({
       terrain: operations.requests.terrain,
     }),
   );
+  // Views Jarvis sends this open page (the chat's "Show on the globe", the
+  // panel's voice rows) arrive through the hub and are shown without a reload.
+  defer(startJarvisRelay());
   // Any other tool takes the pointer as Draw does (the newest
   // claim takes over; `claim(owner, {onLost})` tells the tool it replaces),
   // and its own click handlers yield while a tool holds it, as the layers' do

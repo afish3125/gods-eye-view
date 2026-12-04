@@ -5,6 +5,7 @@ import test from 'node:test';
 import {
   applyView,
   installViews,
+  SHOW_VIEW_EVENT,
   isEmbedded,
   panelAwareVisibility,
 } from './embed.js';
@@ -434,6 +435,42 @@ test('annotations in a link are drawn after it restores, embedded or not', async
   assert.deepEqual(calls, [
     ['annotate_map', { annotations: [{ type: 'pin', target: 'Austin' }] }],
   ]);
+});
+
+test('the Jarvis relay shows a view in the plain page, and a bad view is dropped', async () => {
+  const { calls, run } = recorder();
+  const windowRef = new EventTarget();
+  const stop = installViews({
+    shell: { initialRestorePromise: Promise.resolve() },
+    viewer: fakeViewer(),
+    dataManager: fakeLayers(new Set()),
+    run,
+    location: { search: '', hash: '' },
+    windowRef,
+  });
+  const send = (view) =>
+    windowRef.dispatchEvent(
+      new CustomEvent(SHOW_VIEW_EVENT, { detail: { view } }),
+    );
+  send({
+    camera: { lat: 25, lon: 121, altitude_m: 300000 },
+    layers: ['flights'],
+    style: 'thermal',
+  });
+  send({ camera: { lat: 1, lon: 2 }, layers: ['no-such-layer'] });
+  send(null);
+  for (let tick = 0; tick < 5; tick++)
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(calls.map(([name]) => name).slice(0, 2), [
+    'set_visual_style',
+    'set_layer_visibility',
+  ]);
+  assert.equal(calls.filter(([name]) => name === 'set_visual_style').length, 1);
+  stop();
+  const before = calls.length;
+  send({ camera: { lat: 1, lon: 2 }, layers: ['earthquakes'] });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(calls.length, before, 'a stopped page no longer listens');
 });
 
 test('a followed aircraft owns the camera, and cockpit view is entered after it', async () => {

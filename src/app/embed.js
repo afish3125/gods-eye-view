@@ -36,6 +36,8 @@ import {
 const EMBED_VIEW_MESSAGE = 'gev:view';
 const EMBED_APPLIED_MESSAGE = 'gev:view-applied';
 const EMBED_READY_MESSAGE = 'gev:ready';
+/** Window event carrying `{view}` to show (the Jarvis relay). */
+export const SHOW_VIEW_EVENT = 'jarvis:show-view';
 
 const FOLLOW_LAYERS = {
   aircraft: 'flights',
@@ -405,53 +407,30 @@ export function installViews({
       SHARE_NAVIGATION_RESTORED_EVENT,
       onNavigatedRestore,
     );
-  if (!isEmbedded(location)) return stopNavigatedRestores;
-
-  windowRef.document.body.classList.add('ui-embed');
-  shell.setCleanView?.(true);
-  const stopRendering =
-    isEmbeddedInline() && keepRendering
-      ? keepRendering({ windowRef })
-      : () => {};
-  // A framing page talks to the app across frames; an inline panel shares
-  // the page with it and talks through the page's own window.
-  const peer = isEmbeddedInline() ? windowRef : windowRef.parent;
-  // Answers go back only to the origin that asked. An inline panel posts to
-  // its own window, and a sandboxed framing page has no origin to name.
-  const post = (message, origin = '*') => {
-    if (peer && (peer !== windowRef || isEmbeddedInline()))
-      peer.postMessage(message, origin);
-  };
-  // Views apply one at a time, in the order they arrive.
-  const onMessage = (event) => {
-    if (event.source !== peer || event.data?.type !== EMBED_VIEW_MESSAGE)
-      return;
-    const { id = null } = event.data;
-    const replyOrigin =
-      isEmbeddedInline() || !event.origin || event.origin === 'null'
-        ? '*'
-        : event.origin;
+  // Views apply one at a time, in the order they arrive: a framing page's
+  // `gev:view` message, or a `jarvis:show-view` event (the relay, below).
+  const show = (
+    rawView,
+    { id = null, fresh = false, reply = () => {} } = {},
+  ) => {
     let view;
     try {
-      view = createView(event.data.view);
+      view = createView(rawView);
     } catch (error) {
-      post(
-        {
-          type: EMBED_APPLIED_MESSAGE,
-          id,
-          ok: false,
-          error: error.message,
-        },
-        replyOrigin,
-      );
+      reply({
+        type: EMBED_APPLIED_MESSAGE,
+        id,
+        ok: false,
+        error: error.message,
+      });
       return;
     }
     // A panel's host can hand back old results on a remount: only one issued
     // just now may open a billed photo. A framing page's view is its own.
-    const autoOpen = !isEmbeddedInline() || event.data.fresh === true;
+    const autoOpen = !isEmbeddedInline() || fresh === true;
     // Photos asked for without a point open where the camera looks, measured
     // from the ground under it, as show_in_gods_eye_view places them.
-    const asked = event.data.view?.street_level;
+    const asked = rawView?.street_level;
     const unplaced =
       asked &&
       typeof asked === 'object' &&
@@ -476,20 +455,17 @@ export function installViews({
           // Whoever takes the camera while the terrain answers (a drag, a
           // search, the assistant) keeps it: the view stands down.
           if (owner.taken()) {
-            post(
-              {
-                type: EMBED_APPLIED_MESSAGE,
-                id,
-                ok: false,
-                steps: [{ step: 'street_level', ok: false, superseded: true }],
-              },
-              replyOrigin,
-            );
+            reply({
+              type: EMBED_APPLIED_MESSAGE,
+              id,
+              ok: false,
+              steps: [{ step: 'street_level', ok: false, superseded: true }],
+            });
             return;
           }
           if (point)
             view = createView({
-              ...event.data.view,
+              ...rawView,
               street_level: { ...asked, ...point },
             });
         }
@@ -500,28 +476,62 @@ export function installViews({
           signal,
           autoOpen,
         });
-        post(
-          {
-            type: EMBED_APPLIED_MESSAGE,
-            id,
-            ok: steps.every((step) => step.ok),
-            steps,
-          },
-          replyOrigin,
-        );
+        reply({
+          type: EMBED_APPLIED_MESSAGE,
+          id,
+          ok: steps.every((step) => step.ok),
+          steps,
+        });
       })
       // A view that fails is answered, and the views behind it still apply.
       .catch((error) =>
-        post(
-          {
-            type: EMBED_APPLIED_MESSAGE,
-            id,
-            ok: false,
-            error: error?.message || String(error),
-          },
-          replyOrigin,
-        ),
+        reply({
+          type: EMBED_APPLIED_MESSAGE,
+          id,
+          ok: false,
+          error: error?.message || String(error),
+        }),
       );
+  };
+  // The Jarvis relay (src/app/jarvisRelay.js) hands a view over as an event, in
+  // every mode; it never answers anyone.
+  const onShowView = (event) => show(event.detail?.view);
+  windowRef?.addEventListener?.(SHOW_VIEW_EVENT, onShowView);
+  const stopShowView = () =>
+    windowRef?.removeEventListener?.(SHOW_VIEW_EVENT, onShowView);
+  if (!isEmbedded(location))
+    return () => {
+      stopNavigatedRestores();
+      stopShowView();
+    };
+
+  windowRef.document.body.classList.add('ui-embed');
+  shell.setCleanView?.(true);
+  const stopRendering =
+    isEmbeddedInline() && keepRendering
+      ? keepRendering({ windowRef })
+      : () => {};
+  // A framing page talks to the app across frames; an inline panel shares
+  // the page with it and talks through the page's own window.
+  const peer = isEmbeddedInline() ? windowRef : windowRef.parent;
+  // Answers go back only to the origin that asked. An inline panel posts to
+  // its own window, and a sandboxed framing page has no origin to name.
+  const post = (message, origin = '*') => {
+    if (peer && (peer !== windowRef || isEmbeddedInline()))
+      peer.postMessage(message, origin);
+  };
+  const onMessage = (event) => {
+    if (event.source !== peer || event.data?.type !== EMBED_VIEW_MESSAGE)
+      return;
+    const replyOrigin =
+      isEmbeddedInline() || !event.origin || event.origin === 'null'
+        ? '*'
+        : event.origin;
+    show(event.data.view, {
+      id: event.data.id ?? null,
+      fresh: event.data.fresh === true,
+      reply: (message) => post(message, replyOrigin),
+    });
   };
   windowRef.addEventListener('message', onMessage);
   void ready.then(() => {
@@ -530,6 +540,7 @@ export function installViews({
   return () => {
     stopRendering();
     stopNavigatedRestores();
+    stopShowView();
     windowRef.removeEventListener('message', onMessage);
   };
 }
