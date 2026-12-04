@@ -110,30 +110,138 @@ body.mobile-shell #gev-stories .gs-entry.gs-entry-compact {
   height: 44px;
 }
 
-/* Phone layout (no voice dock any more): row 1 = logo + actions, row 2 = search
-   + Stories, then the one-line HUD. Every row is offset by the shared bar. */
+/* Phone layout. Top: the shared bar, then search, then the time bar. Left: an
+   icon strip that opens a drawer (Layers / Context / Settings), the four map
+   buttons sit at the top of the Layers drawer. Bottom-left: position, altitude
+   and the LIVE sign. No bottom tab bar, no logo, no copy-link button. */
+:root {
+  --mobile-tab-height: 0px;
+  /* Below the search row and the two-row time bar: where the strip and the
+     drawer start. */
+  --phone-rows-bottom: calc(var(--mobile-top-inset) + 150px);
+  --phone-strip-w: 52px;
+}
+#share-btn {
+  display: none !important;
+}
+body.mobile-shell #title-bar {
+  display: none;
+}
 body.mobile-shell #gev-omnibar {
-  --omnibar-top: calc(var(--mobile-top-inset) + 70px);
+  --omnibar-top: calc(var(--mobile-top-inset) + 8px);
   --omnibar-field-height: 44px;
   left: 12px;
-  right: 68px;
+  right: 12px;
   width: auto;
   transform: none;
 }
-body.mobile-shell #gev-stories .gs-entry {
-  top: calc(var(--mobile-top-inset) + 70px) !important;
-  right: 12px !important;
+body.mobile-shell:is(.has-world-timeline *, #world-timeline) {
+  --world-timeline-lift: 0px;
+}
+body.mobile-shell #world-timeline {
+  top: calc(var(--mobile-top-inset) + 60px);
+  bottom: auto;
+  width: calc(100vw - 24px);
+}
+
+/* The tab bar becomes a floating icon strip on the left edge. */
+body.mobile-shell #mobile-tab-bar {
+  top: var(--phone-rows-bottom);
+  right: auto;
+  bottom: 0;
+  left: 0;
+  width: var(--phone-strip-w);
+  height: auto;
+  grid-auto-flow: row;
+  grid-auto-rows: 48px;
+  grid-auto-columns: auto;
+  align-content: start;
+  gap: 8px;
+  padding: 8px 0 0;
+  background: none;
+  border: 0;
+}
+body.mobile-shell .mobile-tab {
+  justify-self: center;
   width: 44px;
   height: 44px;
   padding: 0;
-  justify-content: center;
+  border-radius: var(--radius-lg, 0.875rem);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
 }
-body.mobile-shell #gev-stories .gs-entry span {
+body.mobile-shell .mobile-tab-label {
   display: none;
 }
-body.mobile-shell #intel-hud .hud-bottom-left {
-  top: calc(var(--mobile-top-inset) + 124px);
+body.mobile-shell .mobile-tab[aria-expanded='true'] {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+}
+
+/* An open sheet is a drawer from the left. */
+body.mobile-shell[data-mobile-sheet='layers'] #left-panel-stack,
+body.mobile-shell[data-mobile-sheet='more'] #left-panel-stack,
+body.mobile-shell[data-mobile-sheet='context'] #right-context-rail {
+  top: var(--phone-rows-bottom);
+  right: auto;
+  bottom: 0;
+  left: var(--phone-strip-w);
+  width: min(calc(100vw - var(--phone-strip-w) - 8px), 360px);
+  max-height: none;
+  border-radius: 0 var(--radius-xl, 1.25rem) 0 0;
+}
+body.mobile-shell[data-mobile-sheet] #mobile-sheet-backdrop:not([hidden]) {
+  inset: var(--phone-rows-bottom) 0 0 0;
+}
+/* The four map buttons live at the top of the Layers drawer only. */
+body.mobile-shell:not([data-mobile-sheet='layers']) #top-center-actions {
+  display: none;
+}
+body.mobile-shell[data-mobile-sheet='layers'] #top-center-actions {
+  top: calc(var(--phone-rows-bottom) + 8px);
+  right: auto;
+  left: calc(var(--phone-strip-w) + 12px);
+  z-index: 165;
+}
+body.mobile-shell[data-mobile-sheet='layers'] #left-panel-stack {
+  padding-top: 64px;
+}
+
+/* The HUD on a phone: position, altitude and LIVE, bottom-left, above the
+   attribution line. */
+body.mobile-shell
+  #intel-hud
+  :is(.hud-top-right, .hud-bottom-left, .hud-bottom-right) {
+  display: block;
+  position: fixed;
+  top: auto;
+  right: auto;
+  left: 12px;
+  text-align: left;
   font-size: 11px;
+  opacity: 0.9;
+}
+body.mobile-shell #intel-hud .hud-bottom-left {
+  bottom: 62px;
+}
+body.mobile-shell #intel-hud .hud-bottom-right {
+  bottom: 46px;
+}
+body.mobile-shell #intel-hud .hud-top-right {
+  bottom: 30px;
+}
+body.mobile-shell #intel-hud .hud-top-right .hud-content {
+  text-align: left !important;
+}
+body.mobile-shell #intel-hud #hud-timestamp,
+body.mobile-shell #intel-hud .hud-orbital {
+  display: none !important;
+}
+body.mobile-shell #intel-hud .hud-readout,
+body.mobile-shell #intel-hud .hud-readout * {
+  font-size: 11px !important;
+  letter-spacing: 0.02em !important;
+  line-height: 1.3;
 }
 
 /* Performance (GE4c suspect 3): no backdrop-filter anywhere (the blur behind a
@@ -156,4 +264,15 @@ body.mobile-shell #intel-hud .hud-bottom-left {
 #traffic-sync-chip,
 #cctv-sync-chip {
   display: none !important;
+}
+
+/* The drawer is full height, so the attribution stays on the bottom line
+   (it is lifted above a bottom sheet otherwise) and the drawer leaves it room. */
+body.mobile-shell[data-mobile-sheet] {
+  --mobile-sheet-cover: 0px !important;
+}
+body.mobile-shell[data-mobile-sheet='layers'] #left-panel-stack,
+body.mobile-shell[data-mobile-sheet='more'] #left-panel-stack,
+body.mobile-shell[data-mobile-sheet='context'] #right-context-rail {
+  padding-bottom: 30px;
 }
